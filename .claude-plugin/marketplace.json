@@ -10,10 +10,10 @@
   "plugins": [
     {
       "name": "workfront",
-      "display_name": "Workfront Skill Builder",
+      "display_name": "Workfront",
       "source": "./plugins/workfront",
       "description": "Workfront Skill Builder and live Customer Context discovery skills.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": { "name": "Khushi Sidana" }
     }
   ]
