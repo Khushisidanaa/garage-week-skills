@@ -1,174 +1,189 @@
 ---
 name: discover-workfront-customer-context
-description: "Given a user's use case and the skill(s) they are trying to build, gather\
-  \ a standardized \"Customer Context\" profile from their Adobe Workfront instance\
-  \ to ground the new skill. Scopes discovery to what the use case actually needs\
-  \ \u2014 org hierarchy and terminology, relevant custom forms/fields, templates\
-  \ and workflows, request queues, statuses, teams/roles, and governance \u2014 then\
-  \ emits a Markdown summary plus JSON context chips tagged discovered / confirmed\
-  \ / needs_input for Skill Builder. Use when a user asks to \"profile our Workfront\"\
-  , \"get my Workfront context for building a skill\", or wants grounding context\
-  \ for Skill Builder. Read-only \u2014 never creates, updates, or deletes objects."
+description: "Given a user's use case, iteratively explore their Adobe Workfront instance\
+  \ to gather grounded Customer Context for building a skill. Dynamically discovers\
+  \ relevant entities, fields and values, custom forms/fields, templates, and\
+  \ related capabilities based on the use case (consulting Adobe Experience League\
+  \ docs when Workfront offers multiple modeling patterns), uses subagents only as\
+  \ needed to guide clarifying questions without deciding for the user, and returns\
+  \ a concise Markdown summary tracking Discovered, Confirmed, and Needs input\
+  \ items. Read-only: never creates, updates, or deletes objects."
 metadata:
   author: user
 ---
 
 # Discover Workfront Customer Context
 
-Gather the **Customer Context** a harness needs to ground a new Workfront skill.
-The driver is the **user's use case and the skill(s) they are building** — scope
-discovery to what that goal needs, not the whole instance. Read-only; works on
-any instance without relying on names, IDs, or fields specific to one customer.
+Iteratively gather the **Customer Context** needed to ground a Workfront skill.
+Let the **user's prompt and use case** dynamically drive which entities, scopes,
+fields, forms, templates, and workflows you inspect. Never assume fixed object
+types or scopes upfront. Read-only; works on any instance without relying on
+hardcoded customer names, IDs, or fields.
 
-## Step 1 — Intake the goal (ask first)
+**Core principle:** Customer context exists to guide sharp clarifying questions
+and surface real options from the user's instance. Never make assumptions about
+how the customer works or silently decide between competing mechanisms, fields,
+conventions, proxies, or scopes on the user's behalf.
 
-Before querying, establish:
-1. **Use case** — what the new skill should do (e.g. "route intake requests",
-   "report on campaign projects", "automate onboarding project creation").
-2. **Target skill(s)** — what is being built, and which Workfront object types
-   it will touch (projects, tasks, issues/requests, portfolios, templates…).
-3. **Scope** — which team, portfolio, or request queue the skill serves, if any.
+## Step 1: Intake the Goal
 
-If the user already gave these (including when invoked by `skill-builder`), skip
-the questions. If the use case is clear but a scope detail is missing and it
-changes what to discover, ask once. Use the answers to pick which discovery
-areas below are **in scope** — skip areas the use case does not need.
+Establish what the user wants to accomplish (the **use case** and any scope
+hints they mentioned). If already provided (including when invoked by
+`skill-builder`), skip straight to Step 2. Do not ask the user to list Workfront
+object types, portfolios, or templates upfront; discover them first.
 
-## Step 2 — Discover (read-only)
+## Step 2: Explore Iteratively (Read-Only)
 
-Read Workfront through the `query-workfront-data` skill's tools — **load it
-first** and follow its sequencing. All facts come from tool calls, never memory.
-Sample rather than exhaustively enumerate: a light pass (~15–25 rows per type)
-is enough to establish shape and terminology for grounding. If an area is empty,
-record "none found" and move on — never let one empty entity stop the run.
+Read Workfront via the `query-workfront-data` skill (**load it first** and
+follow its sequencing). All instance facts come from tool calls, never memory.
+Sample lightly (~15 to 25 recent active and completed rows per check). If an
+entity or area is empty, record "none found" and move on.
 
-**Use parallel subagents for discovery.** The discovery areas below are
-independent, so dispatch them as parallel subagents (one per in-scope area)
-rather than running them sequentially. Give each subagent the use case, the
-target skill(s), its assigned area, and the instruction to load
-`query-workfront-data` first and return a markdown section plus context chips.
-Run the independent samples within each area in parallel too. Then synthesize
-their results into the single Step 3 output.
+**Do not try to finish everything in one pass.** Probe lightly to see how this
+instance actually models the user's use case, surface concrete options and
+questions, and dig deeper only into confirmed areas.
 
-Discovery areas (include the ones the use case needs):
+### Check Experience League Docs When Multiple Patterns Exist
 
-- **Org structure & terminology** — `portfolio` → `program` → `project`
-  hierarchy, naming conventions, whether stock labels are used or renamed, and
-  the project statuses actually in use (standard vs custom).
-- **Custom forms & fields** — discover candidate custom fields with the schema
-  search (`search_workfront_schema` with `include_columns: ["custom"]`) scoped to
-  the object types the target skill touches, plus `category` (forms), `parameter`
-  (fields), `categoryParameter` (mapping). Group by object type
-  (`category_catObjCode`). For each form capture its name and description
-  (`category_description`). For each key field capture label, API name
-  (`parameter_name`), description (`parameter_description`), data type, and input
-  control; dropdown/radio option lists live in `customEnum`. Record form and
-  field descriptions as grounding and surface them in the Step 3 output; when a
-  description is blank, record "none" rather than inventing one.
-  - **Rank by usage pattern, not just existence.** Instances often carry many
-    near-duplicate custom fields; most are abandoned. For each candidate read the
-    `usageHeuristics` the schema search returns on custom fields —
-    `customFieldUsageCount` (adoption), `daysSinceLastUpdate` and
-    `updatedPastWeekCount` / `updatedPastMonthCount` (freshness), and
-    `updateVelocity` (writes/day). Ground the target skill on the
-    actively-maintained, well-populated fields; flag stale or barely-used ones as
-    legacy and set them aside. Note that `usageHeuristics` appears on custom
-    fields only, not stock fields.
-  - **Record coverage caveats.** Usage counts measure writes, not completeness —
-    a field used on only part of the relevant population is coverage-partial, so
-    capture that and define a fallback. Emit the usage/coverage finding as a chip
-    (e.g. `forms.<obj>.<field>.coverage`).
-- **Templates & workflows** — `template` / `templateTask`: template families,
-  naming conventions, and the recurring workflow pattern they encode (describe
-  the pattern, not verbatim task names).
-- **Request queues & intake** — queues are projects with a public queue
-  definition (`queueDef_isPublic`); the queue's project name is the request
-  type. Capture queues, issue statuses in use, and assignment grains
-  (user / role / team).
-- **Teams, roles & governance** — `team`, `role`, and approval patterns
-  (`approval`, `awaitingApproval`, work-approval processes). Summarize the
-  governance pattern, not individual records. When the use case touches people,
-  assignments, or capacity, check **full team/role/group membership** (not just
-  home team/role/group) and check whether specialized capacity/allocation data
-  is populated — emit a chip recording what is available vs. absent so the
-  skill never fabricates missing data.
-- **Data quality, cross-object & historical proxy signals** — never assume a
-  primary or declared metadata field (e.g., job role, priority, status,
-  estimate, queue mapping, or custom field) is populated just because it exists
-  in the schema. Whenever the use case involves recommending, ranking, matching,
-  routing, planning, prioritizing, or scoring, sample a small slice (~15–25
-  recent active AND completed records across the relevant and related objects)
-  to verify:
-  1. **Primary field fill rate:** Which declared fields are actually populated
-     vs. blank, stale, or inconsistent?
-  2. **Behavioral & historical proxies:** When a primary field is sparse or
-     absent, look across **related objects and completed history** (completed
-     projects, completed tasks, past routed/converted issues, recurring template
-     structures, team/project affinity, comment/approval trails) to discover
-     what real-world evidence reliably answers the same question in this
-     instance.
-  3. **Data-hygiene & edge-case traps:** Flag obvious noise present in the
-     sample — demo/test/sandbox records, bot/service/integration accounts,
-     abandoned or long-overdue backlog items, or unestimated (0-hour / missing-date)
-     work — plus any query/API limits encountered (e.g., wide-query timeouts) so
-     the generated skill bakes in safe exclusions and query guardrails.
-  Emit `signals.<domain>` and `hygiene.<topic>` chips recording which primary
-  and proxy signals are reliable vs. sparse, along with the concrete fill-rate
-  or pattern observed (no PII or record GUIDs).
+When a use case touches a capability Workfront can model in multiple ways,
+check Adobe Experience League docs (using available docs/web tools or loaded
+Workfront skills) before probing so you know all candidate entities to inspect.
 
-Only dig deeper (e.g. pulling full option lists, per-form field inventories)
-when the use case specifically depends on that detail.
+*Illustrative example (not a fixed workflow):* for resource allocation,
+Workfront supports planned hours/assignments, logged hours/timesheets, staffing
+plans/bookings, or custom fields. Checking docs first lets you probe which
+mechanism has live data here, then ask the user which one is canonical.
 
-## Step 3 — Output
+### Dynamic Discovery Progression
 
-Emit two artifacts, scoped to the use case.
+Adapt this progression to the use case, going deeper only where relevant:
 
-### A. Markdown summary
-Instance header (instance, run date) → the in-scope discovery areas → a short
-note on what was intentionally skipped as out of scope → exclusions.
+1. **Entities, fields (stock and custom), and sampled values:** Use
+   `search_workfront_schema` first to discover entities and their stock/custom
+   fields, then verify them against live records:
+   - **Discover candidate entities:** Call
+     `search_workfront_schema(query="<keywords + synonyms>")` broadly with all
+     use-case terms and synonyms in one space-separated string (OR-matched;
+     include user/owner/assignee terms when people are involved). To inspect
+     matching entities without field noise, pass `entity_limit: -1,
+     field_limit: 0, relationship_limit: 0`.
+   - **Inspect stock and custom fields on specific entities:** Scope a
+     follow-up `search_workfront_schema` call with `entity_ids: ["<entity>",
+     ...]` (`entity_limit: 0`, `relationship_limit: 0`, and `field_limit` up to
+     `100`, or `-1` when you need all matching fields for those entities; `-1`
+     requires `entity_ids`). Use the returned fields to inspect both stock
+     fields and **custom fields** (identified by `"custom": 1`, with their
+     native `DE:...` API name in `name`), along with `id`, `label`, `hint`
+     (description), `dataType`, and `possibleValues`.
+   - **Use usage heuristics only when present:** When a custom field includes a
+     `usage` (`usageHeuristics`) block (`customFieldUsageCount`,
+     `daysSinceLastUpdate`, `updatedPastWeekCount` / `updatedPastMonthCount`,
+     `updateVelocity`), use it to highlight actively maintained fields and flag
+     stale near-duplicates. If `usage` is absent on a field, that is fine;
+     treat it neutrally and judge adoption from relevance and sampled data.
+   - **Sample live records and values:** `search_workfront_schema` returns leaf
+     field IDs, not query paths. Resolve selected leaf IDs via
+     `get_field_paths(field_ids=[...], root_entity="<entity>")` (prefer
+     `backlinks: 0`), then lightly sample ~15 to 25 recent active and completed
+     rows with `find_workfront_data` to confirm which entities actually hold
+     recent data and inspect active statuses (standard vs custom),
+     hierarchy/links, fill rates, and actual non-sensitive **values and
+     patterns** inside populated fields (naming conventions, formats, active
+     value distributions) rather than checking schema existence alone.
+2. **Custom forms and form-level metadata:** Very important whenever custom
+   forms or option lists shape the workflow. Query `category` (forms),
+   `categoryParameter` (form-to-field link and `displayOrder`), `parameter`
+   (field definitions), and `customEnum` (dropdown/radio option lists), always
+   traversing `category` -> `categoryParameter` -> `parameter` via
+   `get_field_paths`. Capture form and field descriptions
+   (`category_description`, `parameter_description`; record "none" if blank),
+   API names (`parameter_name`), and partial-coverage caveats so the user can
+   confirm fallbacks.
+3. **Templates and workflows:** When the use case involves creating,
+   standardizing, or tracking repeatable work, discover existing templates
+   (`template` / `templateTask`), naming patterns, and recurring workflow
+   structures.
+4. **Other related context (as relevant):**
+   - **Request queues and intake:** Public queue definitions
+     (`queueDef_isPublic`), queue names, active issue statuses, and assignment
+     grains (user / role / team).
+   - **Teams, roles, and governance:** `team`, `role`, approval processes, and
+     (when people/capacity are involved) **full team/role/group membership**
+     (not just home values) plus whether specialized capacity/allocation data
+     is actually populated.
+   - **Data quality, proxy signals, and hygiene traps:** Never assume a
+     declared field is populated. Check primary field fill rates across recent
+     active and completed records; when sparse, look across related objects and
+     completed history for behavioral proxies. Note hygiene noise (demo/test
+     records, bot/service accounts, stale backlog, 0-hour/missing-date work)
+     and any query/API limits (e.g. wide-query timeouts).
 
-### B. Context chips (JSON, for Skill Builder)
-A fenced ```json block of chips, each:
-```json
-{
-  "key": "forms.issue.intake_fields",
-  "value": "Intake forms on Issue capture Priority (dropdown) and Due Date",
-  "status": "discovered",
-  "evidence": "sampled intake form + fields",
-  "object_type": "issue"
-}
-```
-- `status`: **`discovered`** (found in data), **`confirmed`** (user verified
-  this run), or **`needs_input`** (ambiguous / not determinable — ask the user).
-- Tie chips to the use case: prefer context the target skill will actually use.
-- Cite short, non-sensitive `evidence`. Never put record GUIDs or PII in a chip.
+### Use Subagents Selectively
 
-## Interaction (ask on ambiguity)
+Do **not** spawn subagents across every area upfront. Start with fast direct
+probes, and dispatch subagents only when needed: for 2+ independent, confirmed
+deep dives or a focused read-only probe needed to sharpen your next clarifying
+questions. Give each subagent a narrow scope and instruct it to load
+`query-workfront-data` first.
 
-Discover autonomously, but pause to ask when something the skill will depend on
-is undeterminable from data — e.g. which of several naming schemes is canonical,
-whether a custom-status set reflects real governance, or whether a discovered
-historical proxy should substitute for a sparse primary field. Emit those as
-`needs_input` chips that include the concrete non-PII pattern observed in live
-data (e.g. fill rate and candidate proxy) so the caller can ask sharp,
-data-grounded questions in one turn.
+## Step 3: Clarifying Questions (Suggest Options, Never Decide)
 
-## Exclusions & redaction (always apply)
+Pause whenever live data reveals choices, ambiguity, or missing business rules.
+Ask logical, necessary questions without artificially cutting off important
+clarifications, while grouping related questions cleanly so they stay easy to
+answer.
+
+- **Always supplement questions with real options from context:** Never ask
+  blank open-ended questions when live context can suggest concrete candidates.
+  For example, instead of asking *"Will you give me a template or should I pick
+  one?"*, list the matching templates found in their instance and ask which one
+  applies, while always including an option to specify something else.
+- **Lead with observed non-PII evidence:** Briefly state what you saw in live
+  data (e.g., two active mechanisms, near-duplicate custom fields, sparse fill
+  rate + candidate historical proxy, or noise records) and ask the user to
+  choose.
+- **Cover real decision points:** Authoritative mechanism/entity, canonical
+  custom field and fallback/proxy, scope and hygiene exclusions, and governance
+  or threshold rules.
+- **Update status:** Move confirmed answers to **Confirmed** and leave
+  unresolved items under **Needs input** (with the observed evidence and
+  options so callers like `skill-builder` can ask cleanly).
+
+## Step 4: Output (Simple Summary & Tracking)
+
+Return one concise, use-case-scoped Markdown summary with:
+
+1. **Instance header:** instance and run date.
+2. **Findings by relevant area:** entities, stock fields and value
+   patterns, active custom forms/fields (with descriptions, usage/coverage
+   notes, and flagged stale fields), templates, and other relevant context
+   (queues, governance, proxy signals, hygiene/query traps), plus a brief note
+   on areas skipped.
+3. **Context status tracker** (plain bullet lists):
+   - **Discovered:** verified facts with brief non-PII evidence
+   - **Confirmed:** decisions verified by the user
+   - **Needs input:** unresolved choices with concrete instance options and
+     evidence
+
+## Exclusions & Redaction (Always Apply)
 
 Context is reusable grounding, not a data dump. Drop one-off record GUIDs; keep
-entity names and shapes. Describe PII (owners, assignees) as patterns, not named
-people. Record that a sensitive field (financials, account data, credentials)
-exists and its type, but never its values. Never surface permission-masked
-values as real data. Flag and exclude obvious test/demo artifacts.
+entity names, field shapes, and non-sensitive value patterns. Describe PII
+(owners, assignees) as patterns, not named people. Record that a sensitive
+field (financials, account data, credentials) exists and its type, never its
+values. Never surface permission-masked values as real data. Flag and exclude
+obvious test/demo artifacts.
 
-## Self-check
-- [ ] Discovery was scoped to the user's use case and target skills.
-- [ ] No hardcoded instance-specific IDs/names in reusable logic (only as
-      examples in the generated output).
-- [ ] No PII, record GUIDs, or sensitive values in the Markdown or JSON.
-- [ ] Every chip tagged discovered / confirmed / needs_input with evidence.
-- [ ] Empty entities handled with a graceful "none found".
-- [ ] Custom fields ranked by usageHeuristics; actively-maintained fields grounded,
-      stale ones flagged, and coverage caveats captured.
-- [ ] Primary field fill rates checked; sparse fields paired with cross-object /
-      historical proxy signals (`signals.*`) and data-hygiene traps (`hygiene.*`).
+## Self-Check
+- [ ] Entities, scopes, fields, forms, and templates were discovered
+      dynamically from the use case rather than assumed upfront.
+- [ ] Experience League docs were checked when Workfront offered multiple ways
+      to model a capability.
+- [ ] Discovery ran iteratively with selective subagents; clarifying questions
+      suggested real options from live data and made no decisions for the user.
+- [ ] Custom fields were evaluated with `usageHeuristics` when present (or by
+      relevance and sampled data when absent); active fields, descriptions,
+      sampled value patterns, fill rates, proxies, and hygiene traps were
+      captured.
+- [ ] Findings are tracked cleanly under Discovered / Confirmed / Needs input
+      with no PII, record GUIDs, or sensitive values.
