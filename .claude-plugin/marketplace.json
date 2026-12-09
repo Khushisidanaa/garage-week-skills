@@ -1,0 +1,20 @@
+{
+  "name": "garage-week-skills",
+  "owner": {
+    "name": "Khushi Sidana"
+  },
+  "metadata": {
+    "description": "Garage Week Workfront Skill Builder & Customer Context Discovery plugins",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "workfront",
+      "display_name": "Workfront Skill Builder",
+      "source": "./plugins/workfront",
+      "description": "Workfront Skill Builder and live Customer Context discovery skills.",
+      "version": "0.1.0",
+      "author": { "name": "Khushi Sidana" }
+    }
+  ]
+}

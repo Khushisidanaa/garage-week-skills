@@ -1,0 +1,154 @@
+{
+  "_schema_notes": {
+    "version": "0.1.0-mock",
+    "redrock_source": "Swap with Abhi/Jessie Redrock Customer Context endpoint when live",
+    "cja_source": "Swap with Craig CJA Top-10 Use Cases endpoint when live",
+    "user_groups_source": "Prototype group list until IMS/Workfront user-group lookup API is wired"
+  },
+  "onboarding_completed": false,
+  "user": {
+    "redrock_role": "Marketing Operations Manager",
+    "inferred_persona": "Marketing Operations",
+    "available_personas": [
+      "Marketing Operations",
+      "Project Manager",
+      "Creative Producer",
+      "Portfolio Lead",
+      "Workfront Admin"
+    ]
+  },
+  "redrock_org_context": {
+    "org_name": "Acme Global Marketing",
+    "custom_forms": [
+      {
+        "name": "Campaign Intake v3",
+        "object_type": "OPTASK",
+        "usage_pct": 84,
+        "key_fields": ["T-Shirt Size (S/M/L/XL)", "Target Launch Quarter", "Region", "Channel Mix", "Budget Tier"]
+      },
+      {
+        "name": "Project Health & Risk",
+        "object_type": "PROJ",
+        "usage_pct": 76,
+        "key_fields": ["Health Status (R/Y/G)", "T-Shirt Size (S/M/L/XL)", "Exec Sponsor", "Blocker Category"]
+      },
+      {
+        "name": "Creative Brief Standard",
+        "object_type": "PROJ",
+        "usage_pct": 68,
+        "key_fields": ["Asset Format", "Brand Tier", "Legal Review Required", "Due Date"]
+      }
+    ],
+    "project_templates": [
+      "Integrated Campaign Launch (Standard)",
+      "Fast-Track Social & Paid Media",
+      "Quarterly Brand Refresh"
+    ],
+    "request_queues": [
+      "Global Campaign Intake",
+      "Creative Production Requests",
+      "Web & Martech Ops Queue"
+    ],
+    "conventions": [
+      "T-Shirt Size (S/M/L/XL) is populated on 89% of active projects; numeric Priority is only set on 31%.",
+      "Red/Yellow/Green health updates are expected every Thursday before 2 PM.",
+      "Projects tagged 'Tier 1' require Legal Review before status moves to Ready for Launch."
+    ]
+  },
+  "cja_top_use_cases": [
+    {
+      "id": "uc-project-health",
+      "title": "Weekly project health rollup",
+      "plain_summary": "Spot at-risk projects, summarize blockers, and draft a Thursday leadership update.",
+      "monthly_events": 1420,
+      "persona_fit": ["Marketing Operations", "Project Manager", "Portfolio Lead"],
+      "votes": 18
+    },
+    {
+      "id": "uc-intake-triage",
+      "title": "Intake request triage & routing",
+      "plain_summary": "Review new Campaign Intake v3 requests, flag missing fields, and convert to the right template.",
+      "monthly_events": 1190,
+      "persona_fit": ["Marketing Operations", "Workfront Admin"],
+      "votes": 14
+    },
+    {
+      "id": "uc-overdue-tasks",
+      "title": "Overdue task follow-up & nudges",
+      "plain_summary": "Find slipping milestones and draft friendly status check-ins for owners in Slack or Teams.",
+      "monthly_events": 980,
+      "persona_fit": ["Project Manager", "Creative Producer"],
+      "votes": 11
+    },
+    {
+      "id": "uc-brief-to-project",
+      "title": "Creative brief to project kickoff",
+      "plain_summary": "Turn an uploaded brief into a Workfront project with tasks, dates, and Creative Brief Standard fields.",
+      "monthly_events": 860,
+      "persona_fit": ["Creative Producer", "Marketing Operations"],
+      "votes": 9
+    },
+    {
+      "id": "uc-capacity-check",
+      "title": "Team workload & capacity check",
+      "plain_summary": "Compare assigned hours against team capacity for the next 2 weeks and flag bottlenecks.",
+      "monthly_events": 740,
+      "persona_fit": ["Portfolio Lead", "Project Manager"],
+      "votes": 8
+    },
+    {
+      "id": "uc-approval-chaser",
+      "title": "Pending approvals digest",
+      "plain_summary": "List proofs and stage gates waiting more than 48 hours and notify approvers.",
+      "monthly_events": 690,
+      "persona_fit": ["Creative Producer", "Project Manager"],
+      "votes": 7
+    },
+    {
+      "id": "uc-exec-portfolio-brief",
+      "title": "Executive portfolio brief",
+      "plain_summary": "Generate a QBR-ready summary of Tier 1 launches by region and budget tier.",
+      "monthly_events": 610,
+      "persona_fit": ["Portfolio Lead", "Marketing Operations"],
+      "votes": 6
+    },
+    {
+      "id": "uc-launch-readiness",
+      "title": "Launch readiness checklist",
+      "plain_summary": "Verify Legal Review, AEM asset links, and final approvals before go-live.",
+      "monthly_events": 530,
+      "persona_fit": ["Marketing Operations", "Creative Producer"],
+      "votes": 5
+    },
+    {
+      "id": "uc-template-hygiene",
+      "title": "Custom form & template hygiene audit",
+      "plain_summary": "Identify unused templates, incomplete custom fields, and stalled queues.",
+      "monthly_events": 410,
+      "persona_fit": ["Workfront Admin", "Marketing Operations"],
+      "votes": 4
+    },
+    {
+      "id": "uc-post-launch-retro",
+      "title": "Post-launch retrospective summary",
+      "plain_summary": "Compile planned vs. actual dates, cycle times, and lessons learned for completed campaigns.",
+      "monthly_events": 350,
+      "persona_fit": ["Project Manager", "Portfolio Lead"],
+      "votes": 3
+    }
+  ],
+  "external_connectors": [
+    { "id": "slack", "name": "Slack", "connected": true, "common_use": "Post weekly digests & task nudges" },
+    { "id": "teams", "name": "Microsoft Teams", "connected": false, "common_use": "Share updates in team channels" },
+    { "id": "jira", "name": "Jira", "connected": false, "common_use": "Sync web/martech engineering tickets" },
+    { "id": "aem", "name": "AEM Assets", "connected": true, "common_use": "Verify approved campaign assets" },
+    { "id": "salesforce", "name": "Salesforce", "connected": false, "common_use": "Pull campaign ROI & pipeline context" }
+  ],
+  "user_groups": [
+    { "id": "grp-mops", "name": "Marketing Ops", "member_count": 24, "persona": "Marketing Operations" },
+    { "id": "grp-pmo", "name": "Global PMO Leads", "member_count": 18, "persona": "Project Manager" },
+    { "id": "grp-creative", "name": "Creative Studio", "member_count": 42, "persona": "Creative Producer" },
+    { "id": "grp-exec", "name": "Portfolio Leadership", "member_count": 9, "persona": "Portfolio Lead" },
+    { "id": "grp-admins", "name": "Workfront Admins", "member_count": 6, "persona": "Workfront Admin" }
+  ]
+}
