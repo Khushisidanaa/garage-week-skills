@@ -39,9 +39,14 @@ follow its sequencing). All instance facts come from tool calls, never memory.
 Sample lightly (~15 to 25 recent active and completed rows per check). If an
 entity or area is empty, record "none found" and move on.
 
-**Do not try to finish everything in one pass.** Probe lightly to see how this
-instance actually models the user's use case, surface concrete options and
-questions, and dig deeper only into confirmed areas.
+**Probe deeply enough before asking questions.** Do not stop after a single
+surface check (for example, listing template names alone) if the use case also
+depends on template tasks, placement (portfolios/programs), active custom forms
+and their fields, or dominant defaults on recent records. Extra read-only
+exploration is encouraged whenever it replaces generic questions with real,
+instance-grounded options and observed defaults. Still keep probes bounded
+(~15 to 25 recent active and completed records per entity) and dig into
+secondary branches only after the user confirms them.
 
 ### Check Experience League Docs When Multiple Patterns Exist
 
@@ -133,11 +138,21 @@ Ask logical, necessary questions without artificially cutting off important
 clarifications, while grouping related questions cleanly so they stay easy to
 answer.
 
-- **Always supplement questions with real options from context:** Never ask
-  blank open-ended questions when live context can suggest concrete candidates.
-  For example, instead of asking *"Will you give me a template or should I pick
-  one?"*, list the matching templates found in their instance and ask which one
-  applies, while always including an option to specify something else.
+- **Always supplement questions with real options from context (no generic
+  textbook options):** Never ask blank open-ended questions or generic
+  Workfront-textbook options when live context can name actual workspace
+  objects and observed defaults.
+  - **Bad:** *"How do you create projects? [From a template / Blank / Both]"*
+    or *"What fields do you set? [Portfolio / Program / Status / A custom form]"*
+  - **Good:** List the actual matching templates (with task counts from
+    `templateTask`), actual active portfolios/programs, actual custom form
+    names (and key fields from `categoryParameter`), and dominant statuses seen
+    on recent records, alongside an option to specify something else.
+- **Check what recent records already answer:** Before adding a question under
+  **Needs input**, check whether your sample of recent records already reveals
+  a dominant pattern (e.g., 80%+ of recent projects attach a specific custom
+  form or start in a specific status/portfolio). Surface that as a proposed
+  default to confirm rather than asking a generic checklist.
 - **Lead with observed non-PII evidence:** Briefly state what you saw in live
   data (e.g., two active mechanisms, near-duplicate custom fields, sparse fill
   rate + candidate historical proxy, or noise records) and ask the user to
