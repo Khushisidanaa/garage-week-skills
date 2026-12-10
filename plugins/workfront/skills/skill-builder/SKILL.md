@@ -43,6 +43,28 @@ hooks, schemas, or API names in user-facing messages); speak in terms of
    charts, or multi-card layouts). Always include a plain-text fallback so the
    flow works cleanly even if the host client does not render A2UI surfaces.
 
+## User Memory (Optional, Best Effort)
+
+- **Reuse first:** If user memory is already present in context (such as role,
+  team/portfolio, reporting cadence, or output format), use it to prefill
+  recommendations and skip asking those questions again in Step 1.
+- **Save only durable context:** Save durable profile facts or recurring
+  preferences (role, focus area/portfolio, preferred format or cadence). Never
+  save one-off task details.
+- **Explicit cue in current message:** If the user's current message already
+  contains an explicit memory cue (for example, *"remember..."*, *"always..."*,
+  *"from now on..."*, or *"keep in mind..."*) with durable context, call
+  `update_memories` in the same turn.
+- **No mid-flow interruptions:** If the user shared durable context during
+  intake or clarification without an explicit memory cue, do not interrupt the
+  flow. In Step 4, offer one optional **Save preferences** action (as an A2UI
+  `sendToChat` button or suggested reply) phrased with an explicit cue, such
+  as: `"Remember that my role is <role>, I focus on <domain/projects>, and I
+  prefer <format/cadence>."`
+- **Graceful fallback:** If `update_memories` is unavailable or returns
+  disabled/not configured, skip memory saving silently and never mention memory
+  errors to the user.
+
 ---
 
 ## Step 1: Understand the Goal
@@ -182,8 +204,10 @@ data can inform your questions.)*
 Share a short plain-language summary of what the automation does (3 to 4
 bullets; no raw markdown dump unless asked). When `add_artifact` is available,
 render an inline A2UI action card following `references/a2ui-artifacts.md` with
-interactive buttons for **Try Me**, **Tweak something**, and **Discard** (using
-`sendToChat` actions), and also support plain-language replies or
+interactive buttons for **Try Me**, **Tweak something**, and **Discard** (plus
+an optional **Save preferences** button when durable user context was shared
+without an explicit memory cue, using a `sendToChat` prompt starting with
+`"Remember that..."`), and also support plain-language replies or
 `ask_user_question` as a fallback:
 
 - **Try Me:** Run `agents/explorer.md` in `try_me` mode (or execute the same
