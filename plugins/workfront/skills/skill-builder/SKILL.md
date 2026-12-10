@@ -36,6 +36,12 @@ hooks, schemas, or API names in user-facing messages); speak in terms of
    - **Needs input:** open choices or missing business rules to ask the user
 5. **Clean user-facing output.** Never print internal tool narration or thinking
    text in user-facing responses.
+6. **Interactive visuals (A2UI).** When presenting an automation summary, live
+   sample preview, or next-step action buttons (such as **Try Me**, **Tweak**,
+   or **Discard**), render an inline A2UI surface via `add_artifact` following
+   `references/a2ui-artifacts.md` (or load `visual-artifacts` for richer tables,
+   charts, or multi-card layouts). Always include a plain-text fallback so the
+   flow works cleanly even if the host client does not render A2UI surfaces.
 
 ---
 
@@ -174,7 +180,11 @@ data can inform your questions.)*
 ## Step 4: Try Me, Tweak & Share
 
 Share a short plain-language summary of what the automation does (3 to 4
-bullets; no raw markdown dump unless asked) and offer via `ask_user_question`:
+bullets; no raw markdown dump unless asked). When `add_artifact` is available,
+render an inline A2UI action card following `references/a2ui-artifacts.md` with
+interactive buttons for **Try Me**, **Tweak something**, and **Discard** (using
+`sendToChat` actions), and also support plain-language replies or
+`ask_user_question` as a fallback:
 
 - **Try Me:** Run `agents/explorer.md` in `try_me` mode (or execute the same
   read-only check directly if subagents are unavailable) against a bounded live
