@@ -51,20 +51,22 @@ hooks, schemas, or API names in user-facing messages); speak in terms of
    `ask_user_question` turns — strictly ONE question per turn** (never combine
    Role and Workflow into a single multi-tab questionnaire; skip any turn
    already answered in conversation context):
-   - **Turn 1 — Role:** Ask *"What is your role?"* with concrete options
-     (**Program / Project Manager**, **Marketer**, **Analyst**, **Operations
-     Manager**, **Creative / Content Lead**) plus a free-text option. Wait for
-     the user's answer before asking Turn 2.
+   - **Turn 1 — Role:** Run **`build-context`** first. Ask *"What is your
+     role?"* with the personas in `references/persona-workflows.json` plus a
+     free-text option, pre-selecting the one matching the user's job role from
+     `build-context`. Wait for the user's answer before asking Turn 2.
    - **Turn 2 — Why they log in day to day:** Ask *"Why do you usually log into
      Adobe products / your workspace day to day?"* with 4 to 5 concrete
      multi-select or single-select options **tailored specifically to the role
-     selected in Turn 1** (e.g., for Program / Project Manager: *Tracking
+     selected in Turn 1** and its `topWorkflows` in
+     `references/persona-workflows.json` (e.g., for Program / Project Manager: *Tracking
      project status & health*, *Spinning up new projects & tasks*, *Triaging
      incoming requests*, *Managing team workload & assignments*, *Preparing
      status updates for leadership*), plus a free-text option only if none fit.
      Wait for the user's answer before asking Turn 3.
    - **Turn 3 — Suggested common workflows:** Present 4 to 5 concrete,
-     plain-language workflows tailored to their Turn 1 + Turn 2 answers using
+     plain-language workflows tailored to their Turn 1 + Turn 2 answers and
+     the persona's `topWorkflows` in `references/persona-workflows.json`, using
      framing like *"Here are common workflows I'd suggest automating based on
      what you shared — pick one, or tell me if there's something else you want
      to automate:"* with selectable workflow options plus a free-text option

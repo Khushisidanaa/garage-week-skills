@@ -1,0 +1,604 @@
+{
+  "_generated_by": "coworker-ui-experience scripts/persona-usage/persona-usage.mts --skill-ref (do not edit by hand)",
+  "_notes": "Top workflows per persona, ranked by skill fit = 30d reach % x avg active weeks / 4. matchRoles are case-insensitive substrings of a job role; null marks the fallback persona.",
+  "source": {
+    "dataView": "Workfront App - Hub",
+    "reachWindow": "2026-11-07 to 2026-12-07",
+    "frequencyWindow": "2026-11-08 to 2026-12-05"
+  },
+  "personas": [
+    {
+      "name": "Project / Program Manager",
+      "matchRoles": [
+        "project manager",
+        "program manager"
+      ],
+      "topWorkflows": [
+        {
+          "workflowId": "comment_catchup",
+          "title": "Daily comment catch-up",
+          "plainSummary": "Summarize new comments and replies on my work since I last looked.",
+          "suggestedSkill": "comment_digest",
+          "skillFitRank": 1,
+          "reachPct": 62,
+          "avgActiveWeeks": 2
+        },
+        {
+          "workflowId": "bulk_list_update",
+          "title": "Bulk update work from a list",
+          "plainSummary": "Change status, dates or owners on many tasks/issues at once.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 2,
+          "reachPct": 37,
+          "avgActiveWeeks": 2.14
+        },
+        {
+          "workflowId": "planning_records",
+          "title": "Search and browse Planning records",
+          "plainSummary": "Find records in Planning tables (incl. global record types).",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 3,
+          "reachPct": 13,
+          "avgActiveWeeks": 3.7
+        },
+        {
+          "workflowId": "planning_collab",
+          "title": "Collaborate in a Planning workspace",
+          "plainSummary": "See who is working in the workspace and what they changed.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 4,
+          "reachPct": 13,
+          "avgActiveWeeks": 3.6
+        },
+        {
+          "workflowId": "record_details",
+          "title": "Review record/object details",
+          "plainSummary": "Open details of a record/project and check each tab.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 5,
+          "reachPct": 13,
+          "avgActiveWeeks": 3.2
+        },
+        {
+          "workflowId": "edit_records",
+          "title": "Edit records inline (grid / Planning)",
+          "plainSummary": "Change fields or titles on records straight from the grid.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 6,
+          "reachPct": 12,
+          "avgActiveWeeks": 3.33
+        },
+        {
+          "workflowId": "planning_views",
+          "title": "Switch / group Planning views",
+          "plainSummary": "Change or group the Planning view to see records my way.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 7,
+          "reachPct": 12,
+          "avgActiveWeeks": 3
+        },
+        {
+          "workflowId": "timeline_view",
+          "title": "Review timelines / roadmaps",
+          "plainSummary": "Open the timeline view to see what lands when.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 8,
+          "reachPct": 12,
+          "avgActiveWeeks": 2.11
+        },
+        {
+          "workflowId": "close_out_tasks",
+          "title": "Close out finished tasks",
+          "plainSummary": "Mark my finished tasks complete in one go.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 9,
+          "reachPct": 17,
+          "avgActiveWeeks": 1.31
+        },
+        {
+          "workflowId": "track_requests",
+          "title": "Track my requests",
+          "plainSummary": "List my open requests and their status.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 10,
+          "reachPct": 13,
+          "avgActiveWeeks": 1
+        }
+      ]
+    },
+    {
+      "name": "Engineer / Developer",
+      "matchRoles": [
+        "engineer",
+        "developer"
+      ],
+      "topWorkflows": [
+        {
+          "workflowId": "comment_catchup",
+          "title": "Daily comment catch-up",
+          "plainSummary": "Summarize new comments and replies on my work since I last looked.",
+          "suggestedSkill": "comment_digest",
+          "skillFitRank": 1,
+          "reachPct": 94,
+          "avgActiveWeeks": 3.24
+        },
+        {
+          "workflowId": "bulk_list_update",
+          "title": "Bulk update work from a list",
+          "plainSummary": "Change status, dates or owners on many tasks/issues at once.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 2,
+          "reachPct": 83,
+          "avgActiveWeeks": 2.43
+        },
+        {
+          "workflowId": "assign_work",
+          "title": "Assign work to the right people",
+          "plainSummary": "Find who should do a task and assign it (search or smart suggestions).",
+          "suggestedSkill": "assign_work",
+          "skillFitRank": 3,
+          "reachPct": 69,
+          "avgActiveWeeks": 2.07
+        },
+        {
+          "workflowId": "find_documents",
+          "title": "Find and review latest documents",
+          "plainSummary": "Find the latest files/proofs on my projects and open them.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 4,
+          "reachPct": 56,
+          "avgActiveWeeks": 1.94
+        },
+        {
+          "workflowId": "planning_collab",
+          "title": "Collaborate in a Planning workspace",
+          "plainSummary": "See who is working in the workspace and what they changed.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 5,
+          "reachPct": 48,
+          "avgActiveWeeks": 2.17
+        },
+        {
+          "workflowId": "planning_records",
+          "title": "Search and browse Planning records",
+          "plainSummary": "Find records in Planning tables (incl. global record types).",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 6,
+          "reachPct": 46,
+          "avgActiveWeeks": 2.16
+        },
+        {
+          "workflowId": "planning_views",
+          "title": "Switch / group Planning views",
+          "plainSummary": "Change or group the Planning view to see records my way.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 7,
+          "reachPct": 33,
+          "avgActiveWeeks": 1.55
+        },
+        {
+          "workflowId": "request_intake",
+          "title": "Submit / triage requests",
+          "plainSummary": "Create a request (or review incoming ones) from a short description.",
+          "suggestedSkill": "create_from_template",
+          "skillFitRank": 8,
+          "reachPct": 33,
+          "avgActiveWeeks": 1.55
+        },
+        {
+          "workflowId": "close_out_tasks",
+          "title": "Close out finished tasks",
+          "plainSummary": "Mark my finished tasks complete in one go.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 9,
+          "reachPct": 31,
+          "avgActiveWeeks": 1.59
+        },
+        {
+          "workflowId": "saved_views",
+          "title": "Check my work through saved filters/views",
+          "plainSummary": "Open my usual filtered view (due this week, my tasks, etc.).",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 10,
+          "reachPct": 35,
+          "avgActiveWeeks": 1.36
+        }
+      ]
+    },
+    {
+      "name": "Consultant / Architect",
+      "matchRoles": [
+        "consultant",
+        "architect",
+        "strategist"
+      ],
+      "topWorkflows": [
+        {
+          "workflowId": "comment_catchup",
+          "title": "Daily comment catch-up",
+          "plainSummary": "Summarize new comments and replies on my work since I last looked.",
+          "suggestedSkill": "comment_digest",
+          "skillFitRank": 1,
+          "reachPct": 64,
+          "avgActiveWeeks": 1.65
+        },
+        {
+          "workflowId": "bulk_list_update",
+          "title": "Bulk update work from a list",
+          "plainSummary": "Change status, dates or owners on many tasks/issues at once.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 2,
+          "reachPct": 18,
+          "avgActiveWeeks": 1.73
+        },
+        {
+          "workflowId": "request_intake",
+          "title": "Submit / triage requests",
+          "plainSummary": "Create a request (or review incoming ones) from a short description.",
+          "suggestedSkill": "create_from_template",
+          "skillFitRank": 3,
+          "reachPct": 18,
+          "avgActiveWeeks": 1.5
+        },
+        {
+          "workflowId": "track_requests",
+          "title": "Track my requests",
+          "plainSummary": "List my open requests and their status.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 4,
+          "reachPct": 18,
+          "avgActiveWeeks": 1.5
+        },
+        {
+          "workflowId": "ai_form_fill",
+          "title": "AI-assisted request form fill",
+          "plainSummary": "Let AI fill the request form fields from my description.",
+          "suggestedSkill": "create_from_template",
+          "skillFitRank": 5,
+          "reachPct": 10,
+          "avgActiveWeeks": 2
+        },
+        {
+          "workflowId": "find_documents",
+          "title": "Find and review latest documents",
+          "plainSummary": "Find the latest files/proofs on my projects and open them.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 6,
+          "reachPct": 8,
+          "avgActiveWeeks": 1.25
+        },
+        {
+          "workflowId": "saved_views",
+          "title": "Check my work through saved filters/views",
+          "plainSummary": "Open my usual filtered view (due this week, my tasks, etc.).",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 7,
+          "reachPct": 6,
+          "avgActiveWeeks": 1.75
+        },
+        {
+          "workflowId": "task_details_update",
+          "title": "Update task details",
+          "plainSummary": "Edit a task's details (dates, hours, description) from its edit dialog.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 8,
+          "reachPct": 6,
+          "avgActiveWeeks": 1.33
+        },
+        {
+          "workflowId": "close_out_tasks",
+          "title": "Close out finished tasks",
+          "plainSummary": "Mark my finished tasks complete in one go.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 9,
+          "reachPct": 3,
+          "avgActiveWeeks": 1.5
+        },
+        {
+          "workflowId": "planning_records",
+          "title": "Search and browse Planning records",
+          "plainSummary": "Find records in Planning tables (incl. global record types).",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 10,
+          "reachPct": 3,
+          "avgActiveWeeks": 1
+        }
+      ]
+    },
+    {
+      "name": "Product Manager",
+      "matchRoles": [
+        "product manager"
+      ],
+      "topWorkflows": [
+        {
+          "workflowId": "comment_catchup",
+          "title": "Daily comment catch-up",
+          "plainSummary": "Summarize new comments and replies on my work since I last looked.",
+          "suggestedSkill": "comment_digest",
+          "skillFitRank": 1,
+          "reachPct": 80,
+          "avgActiveWeeks": 3.5
+        },
+        {
+          "workflowId": "planning_records",
+          "title": "Search and browse Planning records",
+          "plainSummary": "Find records in Planning tables (incl. global record types).",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 2,
+          "reachPct": 80,
+          "avgActiveWeeks": 3.42
+        },
+        {
+          "workflowId": "planning_collab",
+          "title": "Collaborate in a Planning workspace",
+          "plainSummary": "See who is working in the workspace and what they changed.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 3,
+          "reachPct": 80,
+          "avgActiveWeeks": 3.42
+        },
+        {
+          "workflowId": "record_details",
+          "title": "Review record/object details",
+          "plainSummary": "Open details of a record/project and check each tab.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 4,
+          "reachPct": 73,
+          "avgActiveWeeks": 3.18
+        },
+        {
+          "workflowId": "edit_records",
+          "title": "Edit records inline (grid / Planning)",
+          "plainSummary": "Change fields or titles on records straight from the grid.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 5,
+          "reachPct": 80,
+          "avgActiveWeeks": 2.92
+        },
+        {
+          "workflowId": "planning_views",
+          "title": "Switch / group Planning views",
+          "plainSummary": "Change or group the Planning view to see records my way.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 6,
+          "reachPct": 60,
+          "avgActiveWeeks": 2.78
+        },
+        {
+          "workflowId": "connect_records",
+          "title": "Link related records",
+          "plainSummary": "Connect a record to related records (incl. across workspaces) and open them.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 7,
+          "reachPct": 53,
+          "avgActiveWeeks": 3.12
+        },
+        {
+          "workflowId": "bulk_list_update",
+          "title": "Bulk update work from a list",
+          "plainSummary": "Change status, dates or owners on many tasks/issues at once.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 8,
+          "reachPct": 60,
+          "avgActiveWeeks": 2
+        },
+        {
+          "workflowId": "planning_filters",
+          "title": "Filter Planning views",
+          "plainSummary": "Apply/adjust filters to find the records I care about.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 9,
+          "reachPct": 60,
+          "avgActiveWeeks": 1.75
+        },
+        {
+          "workflowId": "find_documents",
+          "title": "Find and review latest documents",
+          "plainSummary": "Find the latest files/proofs on my projects and open them.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 10,
+          "reachPct": 47,
+          "avgActiveWeeks": 1.71
+        }
+      ]
+    },
+    {
+      "name": "CX Support / Success",
+      "matchRoles": [
+        "support",
+        "success manager",
+        "administrator)",
+        "post deployment care"
+      ],
+      "topWorkflows": [
+        {
+          "workflowId": "comment_catchup",
+          "title": "Daily comment catch-up",
+          "plainSummary": "Summarize new comments and replies on my work since I last looked.",
+          "suggestedSkill": "comment_digest",
+          "skillFitRank": 1,
+          "reachPct": 88,
+          "avgActiveWeeks": 2.38
+        },
+        {
+          "workflowId": "find_documents",
+          "title": "Find and review latest documents",
+          "plainSummary": "Find the latest files/proofs on my projects and open them.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 2,
+          "reachPct": 24,
+          "avgActiveWeeks": 1.62
+        },
+        {
+          "workflowId": "upload_deliverables",
+          "title": "Upload deliverables to the project/task",
+          "plainSummary": "Attach my latest files to the right project or task.",
+          "suggestedSkill": "upload_deliverables",
+          "skillFitRank": 3,
+          "reachPct": 15,
+          "avgActiveWeeks": 1.6
+        },
+        {
+          "workflowId": "track_requests",
+          "title": "Track my requests",
+          "plainSummary": "List my open requests and their status.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 4,
+          "reachPct": 15,
+          "avgActiveWeeks": 1.4
+        },
+        {
+          "workflowId": "request_intake",
+          "title": "Submit / triage requests",
+          "plainSummary": "Create a request (or review incoming ones) from a short description.",
+          "suggestedSkill": "create_from_template",
+          "skillFitRank": 5,
+          "reachPct": 12,
+          "avgActiveWeeks": 1.5
+        },
+        {
+          "workflowId": "bulk_list_update",
+          "title": "Bulk update work from a list",
+          "plainSummary": "Change status, dates or owners on many tasks/issues at once.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 6,
+          "reachPct": 12,
+          "avgActiveWeeks": 1
+        },
+        {
+          "workflowId": "planning_records",
+          "title": "Search and browse Planning records",
+          "plainSummary": "Find records in Planning tables (incl. global record types).",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 7,
+          "reachPct": 6,
+          "avgActiveWeeks": 2
+        },
+        {
+          "workflowId": "assign_work",
+          "title": "Assign work to the right people",
+          "plainSummary": "Find who should do a task and assign it (search or smart suggestions).",
+          "suggestedSkill": "assign_work",
+          "skillFitRank": 8,
+          "reachPct": 9,
+          "avgActiveWeeks": 1
+        },
+        {
+          "workflowId": "saved_views",
+          "title": "Check my work through saved filters/views",
+          "plainSummary": "Open my usual filtered view (due this week, my tasks, etc.).",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 9,
+          "reachPct": 6,
+          "avgActiveWeeks": 1
+        },
+        {
+          "workflowId": "ai_form_fill",
+          "title": "AI-assisted request form fill",
+          "plainSummary": "Let AI fill the request form fields from my description.",
+          "suggestedSkill": "create_from_template",
+          "skillFitRank": 10,
+          "reachPct": 6,
+          "avgActiveWeeks": 1
+        }
+      ]
+    },
+    {
+      "name": "No role set",
+      "matchRoles": null,
+      "topWorkflows": [
+        {
+          "workflowId": "comment_catchup",
+          "title": "Daily comment catch-up",
+          "plainSummary": "Summarize new comments and replies on my work since I last looked.",
+          "suggestedSkill": "comment_digest",
+          "skillFitRank": 1,
+          "reachPct": 50,
+          "avgActiveWeeks": 2.49
+        },
+        {
+          "workflowId": "planning_records",
+          "title": "Search and browse Planning records",
+          "plainSummary": "Find records in Planning tables (incl. global record types).",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 2,
+          "reachPct": 19,
+          "avgActiveWeeks": 2.65
+        },
+        {
+          "workflowId": "bulk_list_update",
+          "title": "Bulk update work from a list",
+          "plainSummary": "Change status, dates or owners on many tasks/issues at once.",
+          "suggestedSkill": "find_then_update",
+          "skillFitRank": 3,
+          "reachPct": 29,
+          "avgActiveWeeks": 1.69
+        },
+        {
+          "workflowId": "planning_collab",
+          "title": "Collaborate in a Planning workspace",
+          "plainSummary": "See who is working in the workspace and what they changed.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 4,
+          "reachPct": 17,
+          "avgActiveWeeks": 2.55
+        },
+        {
+          "workflowId": "find_documents",
+          "title": "Find and review latest documents",
+          "plainSummary": "Find the latest files/proofs on my projects and open them.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 5,
+          "reachPct": 17,
+          "avgActiveWeeks": 2.1
+        },
+        {
+          "workflowId": "assign_work",
+          "title": "Assign work to the right people",
+          "plainSummary": "Find who should do a task and assign it (search or smart suggestions).",
+          "suggestedSkill": "assign_work",
+          "skillFitRank": 6,
+          "reachPct": 15,
+          "avgActiveWeeks": 2.09
+        },
+        {
+          "workflowId": "record_details",
+          "title": "Review record/object details",
+          "plainSummary": "Open details of a record/project and check each tab.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 7,
+          "reachPct": 13,
+          "avgActiveWeeks": 2.38
+        },
+        {
+          "workflowId": "planning_views",
+          "title": "Switch / group Planning views",
+          "plainSummary": "Change or group the Planning view to see records my way.",
+          "suggestedSkill": "planning_records",
+          "skillFitRank": 8,
+          "reachPct": 13,
+          "avgActiveWeeks": 2.13
+        },
+        {
+          "workflowId": "track_requests",
+          "title": "Track my requests",
+          "plainSummary": "List my open requests and their status.",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 9,
+          "reachPct": 11,
+          "avgActiveWeeks": 1.57
+        },
+        {
+          "workflowId": "saved_views",
+          "title": "Check my work through saved filters/views",
+          "plainSummary": "Open my usual filtered view (due this week, my tasks, etc.).",
+          "suggestedSkill": "my_work_lookup",
+          "skillFitRank": 10,
+          "reachPct": 12,
+          "avgActiveWeeks": 1.33
+        }
+      ]
+    }
+  ]
+}
