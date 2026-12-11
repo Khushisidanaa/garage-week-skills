@@ -34,8 +34,60 @@ object types, portfolios, or templates upfront; discover them first.
 
 ## Step 2: Explore Iteratively (Read-Only)
 
+### Acquire Enterprise Context First
+
+Use Enterprise Context to enrich the existing use-case-driven exploration,
+not replace it.
+
+1. Resolve the configured, authenticated Workfront connector and any requested
+   tenant/environment. Ask if ambiguous; never implicitly choose production or
+   switch tenants. Keep all subsequent calls on that selected connector.
+   Discover each required tool's exact schema separately and use its exposed
+   qualified name; the names below are lookup keys, not guessed callable names.
+2. Before customer collection, explain that context getters may initiate
+   background discovery and return personal customer data. Collection must be
+   part of the user's requested customer-context discovery, not merely an
+   install or preview.
+3. Call `context_get_user_context_first` as the mandatory first customer-context
+   collector, before domain getters or customer schema/data reads. Use the
+   supported legacy `context_get_user_context` only if that exact interface is
+   exposed instead of the modern one, never as an error retry. A prior run,
+   another map's identity, or a lightweight identity lookup does not replace
+   this baseline. Reuse its response within the current discovery.
+4. After the user response returns, call only the domain getters required by
+   the use case and current tool prerequisites. Independent domain getters may
+   run concurrently with one another, not with the initial user getter.
+
+   | Relevant use-case requirement | Additional context getter |
+   | --- | --- |
+   | Projects, tasks, issues/requests, or their work-scope relationships | `context_get_project_context_first` |
+   | Planning workspaces, records, fields, or connections | `context_get_planning_context_first` |
+   | Documents, versions, proofs, reviews, or approvals | `context_get_document_approval_context_first` |
+
+   A cross-domain use case uses only its required combination. A role or persona
+   alone is not a reason to call every getter.
+5. Preserve each response's caller, tenant/environment scope, capture/freshness
+   metadata, and coverage limits. Missing tools, errors, pending discovery,
+   partial/stale/truncated maps, and verified absence of activity are distinct
+   outcomes; do not report them all as "none found" or claim unknown freshness
+   is current. Do not merge mismatching caller or tenant/environment evidence.
+   On a user-getter 401/403, stop dependent Workfront collection without retrying
+   through legacy tools, another identity, cached context, or another connector.
+   Other required-read 401/403 responses stop the affected path; a shared
+   credential failure stops all reads dependent on those credentials.
+6. Do not poll or wait for background crawls. Pending, stale, partial, or missing
+   maps remain explicit coverage gaps; continue only independently authorized
+   schema/live-data exploration whose caller scope and tool contracts can be
+   established. A missing or failed user baseline stays a required gap, not a
+   success inferred from other reads. Use map terminology and relationships as
+   candidates, then verify selected fields, paths, configuration, and values
+   through the exploration below. Retain only relevant, non-sensitive user
+   role/team context; it does not establish permissions or approval authority.
+
 Read Workfront via the `query-workfront-data` skill (**load it first** and
-follow its sequencing). All instance facts come from tool calls, never memory.
+follow its sequencing before schema/live-data exploration). Enterprise Context
+acquisition above precedes those customer reads; honor each tool's prerequisites.
+All instance facts come from tool calls, never memory.
 Sample lightly (~15 to 25 recent active and completed rows per check). If an
 entity or area is empty, record "none found" and move on.
 
@@ -168,12 +220,14 @@ answer.
 
 Return one concise, use-case-scoped Markdown summary with:
 
-1. **Instance header:** instance and run date.
+1. **Instance header:** instance and run date; retain unknown scope as unknown.
 2. **Findings by relevant area:** entities, stock fields and value
    patterns, active custom forms/fields (with descriptions, usage/coverage
    notes, and flagged stale fields), templates, and other relevant context
    (queues, governance, proxy signals, hygiene/query traps), plus a brief note
-   on areas skipped.
+   on areas skipped. Report meaningful pending/partial/missing/error gaps within
+   this existing summary. Separate map candidates from live-verified findings;
+   do not include raw maps or user profiles.
 3. **Context status tracker** (plain bullet lists):
    - **Discovered:** verified facts with brief non-PII evidence
    - **Confirmed:** decisions verified by the user
@@ -190,6 +244,11 @@ values. Never surface permission-masked values as real data. Flag and exclude
 obvious test/demo artifacts.
 
 ## Self-Check
+- [ ] The authenticated user-context getter ran before domain getters and
+      customer schema/data reads; only relevant domain getters were selected
+      on the same connector, with current tool prerequisites honored.
+- [ ] Enterprise Context coverage/freshness gaps remain explicit; background
+      discovery was not polled, and denied reads were not bypassed.
 - [ ] Entities, scopes, fields, forms, and templates were discovered
       dynamically from the use case rather than assumed upfront.
 - [ ] Experience League docs were checked when Workfront offered multiple ways

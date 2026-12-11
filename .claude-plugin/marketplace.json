@@ -13,7 +13,7 @@
       "display_name": "Workfront",
       "source": "./plugins/workfront",
       "description": "Workfront Skill Builder and live Customer Context discovery skills.",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "author": { "name": "Khushi Sidana" }
     }
   ]
