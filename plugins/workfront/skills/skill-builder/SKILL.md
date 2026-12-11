@@ -258,6 +258,14 @@ As soon as discovery finishes, read `references/a2ui-artifacts.md` and render
 
 ### 2C. Clarifying Questions (Only If Needed)
 
+**Hard gate before asking any question:** You MUST have (1) executed live
+read-only Workfront queries for this goal (never stopping after reading
+`workfront-context.md` alone, since that file intentionally omits live
+portfolio/program/project/template/queue/team names and counts), AND (2)
+rendered **Template 1 (Workspace Snapshot Card)** in Step 2B. Never offer
+placeholder options like *"A portfolio or program — I'll name which one"* when
+live Workfront queries can list the actual portfolios/programs/projects/teams.
+
 Immediately after rendering the Workspace Snapshot card:
 - Review **Discovered** vs. **Needs input**.
 - **If workspace discovery + the user's prompt already gave all the right

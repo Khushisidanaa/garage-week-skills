@@ -98,10 +98,16 @@ and their fields, or dominant defaults on recent records. Extra read-only
 exploration is encouraged whenever it replaces generic questions with real,
 instance-grounded options and observed defaults. Still keep probes bounded
 (~15 to 25 recent active and completed records per entity) and dig into
-secondary branches only after the user confirms them. If the caller passes
-verified baseline workspace context from Business Context, reuse it and only
-probe entities, fields, forms, or templates that are missing or newly relevant
-to this use case.
+secondary branches only after the user confirms them.
+
+**Never skip live Workfront queries because Business Context exists.**
+`/user/context/workfront-context.md` only stores general conventions (status
+codes, hygiene traps, working rules) and intentionally omits live portfolio,
+program, project, template, queue, and team names/counts. Even when Business
+Context is present, you MUST still query live Workfront data for the entities,
+portfolios/programs/projects/teams, field fill rates, and real values relevant
+to the current use case before returning — never leave the user with generic
+options like *"A portfolio or program (I'll name which one)"*.
 
 ### Check Experience League Docs When Multiple Patterns Exist
 
