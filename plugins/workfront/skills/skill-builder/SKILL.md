@@ -158,6 +158,11 @@ never mention context errors to the user.
      workflows plus *"Something else — I'll describe it"*). If their role
      is unknown, ask their role first (1 quick question),
      then suggest 4–5 Workfront workflows in the next turn.
+   - **Workfront usage profile:** If memory says which Workfront areas the
+     user mainly works in or switches between (e.g., projects, issues,
+     boards, iterations), rank and phrase the suggested workflows around what
+     they actually do, and say so in one short clause (*"Since you mostly
+     work in projects, issues and boards — …"*).
    - As soon as a workflow is chosen, move straight to **Step 2 (Discovery)**.
 
 ---
