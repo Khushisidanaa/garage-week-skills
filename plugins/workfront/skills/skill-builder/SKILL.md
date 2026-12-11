@@ -98,45 +98,62 @@ Speak like a helpful teammate, never a developer:
 
 ## Business Context (Reuse & Save)
 
-Page: `${AGENT_USER_CONTEXT_ROOT}/workfront-context.md`. Use normal read/write
-tools only. If `${AGENT_USER_CONTEXT_ROOT}` is unavailable, skip silently and
-never mention context errors to the user.
+Page: `/user/context/workfront-context.md` (user-level, shared by every skill).
+Use normal read/write tools.
 
-- **Read first (before Step 1 and Step 2):** Read the page before intake and
-  discovery to reuse already-known role, portfolios/programs, canonical
-  templates, active custom forms/fields, statuses, naming conventions, hygiene
-  exclusions, and confirmed business rules. Only probe live data for what is
-  missing or new for the current use case.
-- **Save confirmed, reusable findings (after Step 2 / during Step 3):** Store
-  durable workspace facts that should not have to be discovered again (active
-  forms/fields and stale duplicates, canonical templates, authoritative
-  mechanisms, portfolios/programs, hygiene rules, confirmed defaults). Never
-  save one-off task details, record GUIDs, named people/PII, or sensitive
-  values.
-- **Write/update format:** Read the existing page first and merge new findings
-  without dropping prior sections. YAML frontmatter is required for sync and
-  `confidence` must be numeric:
+**Read first.** Before Step 1, read the page. Reuse it and probe live data only
+for gaps. If it or `/user/context/` does not exist, continue; the write below
+creates both.
 
-  ```markdown
-  ---
-  filename: workfront-context.md
-  title: Workfront Workspace Context
-  category: operating-conventions
-  confidence: 1.0
-  ---
+**Save is a required step.** Run **Step 3b: Save context** after the skill file
+is written and before the Workflow Ready card. Do not render the card until
+this step has run.
 
-  ## Role & Focus Areas
-  ...
+**What to save (general, reusable by any skill):**
+- Status conventions and which statuses count as open or active
+- Field and path patterns, including assignment and ownership quirks
+- Data-quality traps (blank fields, stale backlogs, test or bot records)
+- The user's role and scope of work
+- Cross-skill working conventions (confirm before writes, preview limits)
 
-  ## Canonical Templates, Forms & Fields
-  ...
+**Never save:**
+- Settings that belong to one skill (thresholds, formulas, cutoffs, output formats)
+- Record IDs, project or task names, or people
+- Anything the user did not confirm and live data did not verify
 
-  ## Confirmed Conventions & Exclusions
-  ...
-  ```
+**Write rules.** Read the existing page, merge new facts into the right section
+without dropping others, keep the YAML frontmatter with a numeric `confidence`,
+then read the page back to confirm. If the write fails, tell the user and show
+what was meant to be saved.
 
-- **Verify:** If a sync error appears, fix the frontmatter and rewrite. Read
-  the page back to confirm it saved.
+```markdown
+---
+filename: workfront-context.md
+title: Workfront Workspace Context
+category: operating-conventions
+confidence: 1.0
+---
+
+## Role & Focus Areas
+...
+
+## Canonical Templates, Forms & Fields
+...
+
+## Confirmed Conventions & Exclusions
+...
+```
+
+**Checklist before the card:**
+1. Did I read the page at the start?
+2. Did I save new general facts, or decide none were new?
+3. Did I read the page back?
+Report the result in one line, for example `"Saved 2 workspace notes"` or
+`"Nothing new to save"`.
+
+**Save again after "Iterate more".** If the answers reveal a rule that applies
+beyond this workflow, add it to the page. Keep workflow-specific answers in the
+skill file.
 
 ---
 
@@ -277,6 +294,9 @@ Immediately after rendering the Workspace Snapshot card:
        visibility: "personal"
      ---
      ```
+   - **Start with shared context:** The first step of the generated skill must
+     instruct: *"Read `/user/context/workfront-context.md` if it exists and
+     reuse it."*
    - Clear, self-contained instructions grounded in **Confirmed** and
      **Discovered** Workfront facts (real active fields, forms, templates,
      statuses — never stale or guessed ones).
@@ -303,9 +323,13 @@ Immediately after rendering the Workspace Snapshot card:
        `## Long results: show a preview, then offer a dashboard`; if not, add it.
    - Strict redaction: never embed record GUIDs, named people/PII, or sensitive
      values in the skill file.
+   - **End with a shared-context guardrail:** End the generated skill with a
+     guardrail to merge any newly discovered general facts back into
+     `/user/context/workfront-context.md`, using the same **What to save** and
+     **Never save** lists from **Business Context (Reuse & Save)** above.
 3. Saving the file triggers `skill_sync` to validate and publish automatically.
    If `skill_sync` flags a lint issue, fix it silently and re-save.
-4. **Silent pre-output live verification (mandatory before Step 4A):**
+4. **Silent pre-output live verification (mandatory before Step 3b):**
    Before presenting the workflow to the user, run `agents/explorer.md` in
    `try_me` mode (or execute the same bounded read-only dry-run directly on
    ~10–15 live records if subagents are unavailable) against the newly saved
@@ -320,9 +344,19 @@ Immediately after rendering the Workspace Snapshot card:
    - Keep any genuine business-rule edge cases exposed by the dry-run in mind
      so you can mention them briefly in Step 4A or surface them if the user
      clicks **Iterate more**.
-5. Merge any newly confirmed, reusable workspace facts into
-   `${AGENT_USER_CONTEXT_ROOT}/workfront-context.md` (following **Business
-   Context** above) so future automations do not need to re-discover them.
+
+### Step 3b: Save context (required before Step 4A)
+
+Do **not** render the Workflow Ready card until this step has run:
+1. Read `/user/context/workfront-context.md` (if it exists) and merge any new
+   general, reusable facts from Step 2 and Step 3 into the right section
+   without dropping prior sections (following the **What to save**, **Never
+   save**, and **Write rules** in **Business Context (Reuse & Save)**).
+2. Read the page back to confirm it saved. If the write fails, tell the user
+   and show what was meant to be saved.
+3. Run the 3-item checklist (read at start, saved new general facts or decided
+   none were new, read back) and report the result in one line (e.g., `"Saved 2
+   workspace notes"` or `"Nothing new to save"`).
 
 ---
 
@@ -405,9 +439,12 @@ When the user clicks **Try in chat** (or asks to test/try it):
         grouped by person` / `Slack-ready digest` / `Exec summary + draft
         nudges`)
   - After they submit their answers, update
-    `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately, summarize what
-    changed in 1–2 plain lines, and re-render **Template 2** (with `"Updated"`
-    badge) — or run **Try in chat** directly if they asked to see it right away.
+    `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately, save any newly
+    revealed general rules back to `/user/context/workfront-context.md` (per
+    **Step 3b**, keeping workflow-specific answers in the skill file),
+    summarize what changed in 1–2 plain lines, and re-render **Template 2**
+    (with `"Updated"` badge) — or run **Try in chat** directly if they asked
+    to see it right away.
 - **Looks great — keep it:**
   - Confirm in 1–2 warm lines that `/<skill-name>` is saved and ready anytime,
     and let them know they can use **Share with team** to share it with
