@@ -83,9 +83,10 @@ Speak like a helpful teammate, never a developer:
      h1) and backticks (`` `/<skill-name>` ``) rather than bold for slash
      commands.
 6. **Clean inline A2UI cards (`references/a2ui-artifacts.md`).**
-   Render inline Spectrum A2UI cards via `add_artifact` inside `execute_code`
-   (Python PTC, which is exempt from `visual_artifacts_gate`; if calling
-   `add_artifact` directly, load `visual-artifacts` first):
+   **Always load the `visual-artifacts` skill before your first card/chart, and
+   call the `add_artifact` tool directly** — NEVER call `add_artifact` inside
+   `execute_code` (Python), because `add_artifact` is a direct tool and is not
+   exposed in the Python code environment:
    - **Card 1 — Workspace Snapshot** (`Template 1`): right after Workfront
      discovery, showing only what you found (no upfront workflow pitch).
    - **Card 2 — Workflow Ready** (`Template 2`): right after saving or updating
@@ -232,9 +233,10 @@ emit no commentary between tool calls.)*
 
 ### 2B. Showcase What You Found (Template 1 — Workspace Snapshot Card + Visuals)
 
-As soon as discovery finishes, read `references/a2ui-artifacts.md` and render
-**Template 1 (Workspace Snapshot Card)** via `execute_code` (`add_artifact`,
-`surface_id="skill-builder-discovery"`):
+As soon as discovery finishes, load `visual-artifacts` (if not already loaded),
+read `references/a2ui-artifacts.md`, and call the **`add_artifact` tool
+directly** (never inside `execute_code`) to render **Template 1 (Workspace
+Snapshot Card)** (`surface_id="skill-builder-discovery"`):
 - **Rich discovery:** Show `StatusLight` (`positive`, `"Connected to Workfront"`),
   compact `Grid` of `MetricCard` tiles **only for categories with count > 0**,
   a colorful `Row` of semantic `Badge` pills (`positive`, `informative`,
@@ -351,8 +353,10 @@ Immediately after rendering the Workspace Snapshot card:
      `skill-builder` is **not** loaded, every generated `SKILL.md` MUST include
      a dedicated **`## Visual Output`** section instructing the workflow to:
      - **Always load the `visual-artifacts` skill** before presenting results
-       and render inline visual artifacts (`add_artifact`) — never return a
-       plain-text-only wall of numbers or markdown tables when visuals apply.
+       and call the **`add_artifact` tool directly** (never inside
+       `execute_code` / Python, where `add_artifact` is not available) to render
+       inline visual artifacts — never return a plain-text-only wall of numbers
+       or markdown tables when visuals apply.
      - **Use graphs & charts wherever possible:** bar/column charts for
        comparisons across people, teams, projects, queues, or statuses (e.g.,
        % allocation vs. capacity by person, hours by project, overdue items by
@@ -423,9 +427,10 @@ Do **not** render the Workflow Ready card until this step has run:
 - Write **1 warm, crisp sentence** outside the card that includes the slash
   command in backticks and asks the two choices (e.g., *"Your `/<skill-name>`
   workflow is ready — would you like to try it in chat, or iterate more?"*).
-- Read `references/a2ui-artifacts.md` and render **Template 2 (Workflow Ready
-  Card)** via `execute_code` (`add_artifact`,
-  `surface_id="skill-builder-ready"`).
+- Ensure `visual-artifacts` is loaded, read `references/a2ui-artifacts.md`, and
+  call the **`add_artifact` tool directly** (never inside `execute_code`) to
+  render **Template 2 (Workflow Ready Card)**
+  (`surface_id="skill-builder-ready"`).
   - Keep it strictly single-column with:
     - Title + status badge (`Ready`, or `Updated` after iteration — never `v1`/`v2`)
     - Plain-language 1-line summary
@@ -442,11 +447,12 @@ Do **not** render the Workflow Ready card until this step has run:
 When the user clicks **Try in chat** (or asks to test/try it):
 1. Run `agents/explorer.md` in `try_me` mode (or execute the same bounded
    read-only Workfront check directly if subagents are unavailable).
-2. Present the live result using **rich visual artifacts** — load
-   `visual-artifacts` and render charts/graphs wherever possible (e.g., bar
-   charts comparing people/teams/projects/statuses), KPI tiles, color-coded
-   status indicators, structured visual tables, and a clean visual dry-run
-   preview table for any write step (never plain text alone).
+2. Present the live result using **rich visual artifacts** — ensure
+   `visual-artifacts` is loaded and call the **`add_artifact` tool directly**
+   (never inside `execute_code`) to render charts/graphs wherever possible
+   (e.g., bar charts comparing people/teams/projects/statuses), KPI tiles,
+   color-coded status indicators, structured visual tables, and a clean visual
+   dry-run preview table for any write step (never plain text alone).
    - If the sample is a list longer than 10 rows, show only the first 10
      with "Showing 10 of N", plus one line that the workflow will offer to
      save the full list as a Workfront dashboard when it runs (see
@@ -457,10 +463,10 @@ When the user clicks **Try in chat** (or asks to test/try it):
    1–2 plain-language words if relevant.
 4. If the live run exposes a real business-rule edge case, mention it briefly so
    the user can decide whether to adjust it.
-5. Immediately render **Template 3 (Post-Try Follow-Up Card)** via
-   `execute_code` (`add_artifact`, `surface_id="skill-builder-try-me-followup"`)
-   with 1 warm line (*"How did that look? You can keep it as-is or iterate more
-   on the details."*):
+5. Immediately call the **`add_artifact` tool directly** (never inside
+   `execute_code`) to render **Template 3 (Post-Try Follow-Up Card)**
+   (`surface_id="skill-builder-try-me-followup"`) with 1 warm line (*"How did
+   that look? You can keep it as-is or iterate more on the details."*):
    - **Looks great — keep it** (`accent` `fill` `Button`, `sendToChat`)
    - **Iterate more** (`secondary` `outline` `Button`, `sendToChat`)
 
