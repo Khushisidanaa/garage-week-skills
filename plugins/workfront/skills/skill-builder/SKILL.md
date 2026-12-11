@@ -61,11 +61,20 @@ Speak like a helpful teammate, never a developer:
    - Present the v1 clearly with a **Try it on real data** button and an open
      invitation to iterate (*"Here's your v1 — try it on live data, or tell me
      what to tweak to make it better!"*).
-5. **Simple internal tracking (never printed verbatim).** Quietly track:
+5. **Silent execution & clean internal tracking.** Quietly track:
    - **Discovered:** facts verified from live Workfront data
    - **Confirmed:** choices verified by the user
    - **Needs input:** only the genuinely open business rules
-   Never print internal tool narration or thinking text in user-facing messages.
+   - **Never narrate internal steps** between tool calls — never say *"I'll
+     load the data query skill..."*, *"Let me check the card templates..."*,
+     *"Now let me render the card..."*, or *"The visual card couldn't render..."*.
+     Call skills, read references, query Workfront, and render cards silently
+     so the user only sees crisp, warm, meaningful messages.
+   - **Never repeat your opener** — say your warm 1-sentence discovery opener
+     once, not before and after checking existing skills.
+   - **Clean markdown when writing plain text** — use `###` headings (never `#`
+     h1) and backticks (`` `/<skill-name>` ``) rather than bold for slash
+     commands.
 6. **Clean inline A2UI cards (`references/a2ui-artifacts.md`).**
    Render inline Spectrum A2UI cards via `add_artifact` inside `execute_code`
    (Python PTC, which is exempt from `visual_artifacts_gate`; if calling
@@ -218,9 +227,10 @@ Immediately after rendering the Workspace Snapshot card:
 
 ### 4A. Present v1 (Template 2 — Ready to Try & Iterate Card)
 
-- Write **1 warm, crisp sentence** outside the card (e.g., *"Your v1 workflow is
-  ready! Try it on real Workfront data to see how it feels, or tell me what
-  you'd like to refine."*).
+- Write **1 warm, crisp sentence** outside the card that includes the slash
+  command in backticks (e.g., *"Your v1 workflow `/<skill-name>` is ready! Try
+  it on real Workfront data to see how it feels, or tell me what you'd like to
+  refine."*).
 - Read `references/a2ui-artifacts.md` and render **Template 2 (Ready to Try &
   Iterate Card)** via `execute_code` (`add_artifact`,
   `surface_id="skill-builder-ready"`).
