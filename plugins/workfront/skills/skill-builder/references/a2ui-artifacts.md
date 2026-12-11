@@ -1,16 +1,16 @@
 # A2UI Visual Artifacts & Interactive Cards (Skill Builder)
 
 Use this guide when rendering inline Spectrum A2UI cards in `skill-builder`.
-Three focused cards cover the entire journey — **what I found → working v1 →
+Three focused cards cover the entire journey — **what I found → workflow ready →
 try & iterate**:
 
 1. **Template 1 — Workspace Snapshot Card** (Step 2B: immediately after live
-   Workfront discovery, right above your grounded confirmation / clarifying
-   questions; adapts cleanly to rich OR sparse workspace context).
-2. **Template 2 — Ready to Try & Iterate Card** (Step 4A: right after saving
-   v1 or an updated v2+ version).
-3. **Template 3 — Post-Try-Me Iterate & Share Card** (Step 4B: immediately
-   after running **Try it on real data**).
+   Workfront discovery, showing only what was found — no upfront workflow
+   pitch; adapts cleanly to rich OR sparse workspace context).
+2. **Template 2 — Workflow Ready Card** (Step 4A: right after saving or
+   updating the workflow, with **Try in chat** and **Iterate more**).
+3. **Template 3 — Post-Try Follow-Up Card** (Step 4B: immediately after a live
+   **Try in chat** run).
 
 ## Layout & Delivery Rules
 
@@ -98,13 +98,11 @@ try:
         "discovery": {
             "headline": "What I found in your Workfront workspace",
             "statusLabel": "Partial workspace context" if is_sparse else "Connected to Workfront",
-            "summary": "<1 warm sentence summarizing what you observed in Workfront>",
+            "summary": "<1 concise sentence summarizing what you observed in Workfront>",
             "tagsLabel": "Found in your workspace",
             "entities": entities,
-            "suggestedDefaults": "<Plain-English summary of your suggested starting setup / defaults>",
             "details": "<Brief plain-English notes on active fields, statuses, fill rates, or naming patterns>",
             "sparseNote": "I found a few starting points above — we'll fill in the rest together below.",
-            "nextCue": "Next: confirm or adjust the details below so I can build your v1.",
         }
     }
 
@@ -158,14 +156,6 @@ try:
         })
         root_children.append("tags")
 
-    components.append({
-        "id": "defaults",
-        "component": "LabeledValue",
-        "label": "Suggested starting setup",
-        "value": {"path": "/discovery/suggestedDefaults"},
-    })
-    root_children.append("defaults")
-
     if is_sparse:
         components.append({
             "id": "sparse_alert",
@@ -179,10 +169,8 @@ try:
     components.extend([
         {"id": "more_details", "component": "Disclosure", "title": "See full workspace details", "child": "details_text"},
         {"id": "details_text", "component": "Text", "text": {"path": "/discovery/details"}, "font": "body-sm", "color": "neutral-subdued"},
-        {"id": "div1", "component": "Divider"},
-        {"id": "next_cue", "component": "Text", "text": {"path": "/discovery/nextCue"}, "font": "body-sm", "color": "accent"},
     ])
-    root_children.extend(["more_details", "div1", "next_cue"])
+    root_children.append("more_details")
 
     components.insert(0, {
         "id": "root",
@@ -204,11 +192,7 @@ try:
         display_mode="inline",
         components=components,
         data_file=data_path,
-        text_fallback=(
-            f"Workfront workspace check complete: {payload['discovery']['summary']} "
-            f"Suggested starting setup: {payload['discovery']['suggestedDefaults']}. "
-            "Confirm or adjust the details below so I can build your v1."
-        ),
+        text_fallback=f"Workfront workspace check complete: {payload['discovery']['summary']}",
     )
     print(f"Skill Builder discovery snapshot result: {result}")
 except Exception as error:
@@ -217,11 +201,12 @@ except Exception as error:
 
 ---
 
-## Template 2: Ready to Try & Iterate Card (Step 4A — After Saving v1 / v2+)
+## Template 2: Workflow Ready Card (Step 4A — After Saving or Updating)
 
 Render immediately after writing `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md`.
-Use `versionLabel = "v1 · Ready to try"` on first creation, or `"v2 · Updated"`
-after a refinement.
+Use `statusBadge = "Ready"` on first creation, or `"Updated"` after an
+iteration. Keep actions to the two clear choices: **Try in chat** and **Iterate
+more**.
 
 ```python
 import json, os
@@ -231,7 +216,7 @@ try:
     data_path = os.path.join(working_dir, "skill-builder-ready.json")
     skill_name = "<skill-name>"
     slash_cmd = f"/{skill_name}"
-    version_label = "v1 · Ready to try"  # Bump to "v2 · Updated" after tweaks
+    status_badge = "Ready"  # Use "Updated" after an iteration
     is_read_only = True  # False if the workflow creates/updates Workfront records
 
     with open(data_path, "w") as f:
@@ -239,7 +224,7 @@ try:
             {
                 "ready": {
                     "title": "<Plain-language workflow title>",
-                    "versionLabel": version_label,
+                    "statusBadge": status_badge,
                     "summary": "<1 warm sentence describing what this workflow does>",
                     "whatItDoes": "<Concise plain-English summary of the steps & output>",
                     "workspaceGrounding": "<Real Workfront portfolios, templates, forms, or teams it uses>",
@@ -278,7 +263,7 @@ try:
                 "children": ["title", "badge"],
             },
             {"id": "title", "component": "Text", "text": {"path": "/ready/title"}, "font": "heading-xs"},
-            {"id": "badge", "component": "Badge", "label": {"path": "/ready/versionLabel"}, "variant": "positive", "fillStyle": "subtle", "size": "S"},
+            {"id": "badge", "component": "Badge", "label": {"path": "/ready/statusBadge"}, "variant": "positive", "fillStyle": "subtle", "size": "S"},
             {"id": "summary", "component": "Text", "text": {"path": "/ready/summary"}, "font": "body-sm"},
             {"id": "what_it_does", "component": "LabeledValue", "label": "What it does", "value": {"path": "/ready/whatItDoes"}},
             {"id": "grounding", "component": "LabeledValue", "label": "Using from your workspace", "value": {"path": "/ready/workspaceGrounding"}},
@@ -301,20 +286,21 @@ try:
                 "component": "Row",
                 "gap": 8,
                 "wrap": "wrap",
-                "children": ["try_btn", "tweak_btn", "open_link", "discard_btn"],
+                "children": ["try_btn", "iterate_btn"],
             },
             {
                 "id": "try_btn",
                 "component": "Button",
-                "label": "Try it on real data",
+                "label": "Try in chat",
                 "variant": "accent",
+                "fillStyle": "fill",
                 "action": {
                     "call": "sendToChat",
                     "args": [f"Try {skill_name} on real Workfront data"],
                 },
             },
             {
-                "id": "tweak_btn",
+                "id": "iterate_btn",
                 "component": "Button",
                 "label": "Iterate more",
                 "variant": "secondary",
@@ -324,31 +310,11 @@ try:
                     "args": [f"Iterate more on {skill_name}"],
                 },
             },
-            {
-                "id": "open_link",
-                "component": "LinkButton",
-                "label": "Open in Skills",
-                "href": f"/customizations?tab=skills&skill={skill_name}",
-                "variant": "secondary",
-                "fillStyle": "outline",
-                "openInNewTab": False,
-            },
-            {
-                "id": "discard_btn",
-                "component": "Button",
-                "label": "Discard",
-                "variant": "negative",
-                "fillStyle": "outline",
-                "action": {
-                    "call": "sendToChat",
-                    "args": [f"Discard {skill_name}"],
-                },
-            },
         ],
         data_file=data_path,
         text_fallback=(
-            f"Your Workfront workflow ({slash_cmd}) is ready! Reply 'Try it on real data' to test it live, "
-            f"'Iterate more' to dial in the deeper details, or open it in Customizations -> Skills (/customizations?tab=skills&skill={skill_name})."
+            f"Your Workfront workflow ({slash_cmd}) is ready! Reply 'Try in chat' to test it live, "
+            "or 'Iterate more' to dial in the deeper details."
         ),
     )
     print(f"Skill Builder ready artifact result: {result}")
@@ -358,10 +324,10 @@ except Exception as error:
 
 ---
 
-## Template 3: Post-Try-Me Iterate & Share Card (Step 4B — After Live Sample Run)
+## Template 3: Post-Try Follow-Up Card (Step 4B — After Live Sample Run)
 
-Render right after showing the live sample output so iterating or keeping &
-sharing feels effortless.
+Render right after showing the live sample output so keeping or iterating feels
+effortless.
 
 ```python
 import json, os
@@ -379,7 +345,7 @@ try:
                     "statusLabel": "Sample run complete",
                     "nextSteps": (
                         f"Happy with how {slash_cmd} ran? Keep it and share it with your team. "
-                        "Want to dial in thresholds, edge cases, or formatting? Click 'Iterate more' and I'll walk through the deeper questions I skipped for v1."
+                        "Want to dial in thresholds, edge cases, or formatting? Click 'Iterate more' to answer a few deeper questions."
                     ),
                 }
             },
@@ -415,7 +381,7 @@ try:
                 "id": "guidance",
                 "component": "InlineAlert",
                 "variant": "informative",
-                "title": "Iterate or keep",
+                "title": "Keep or iterate",
                 "message": {"path": "/followup/nextSteps"},
             },
             {
@@ -423,13 +389,14 @@ try:
                 "component": "Row",
                 "gap": 8,
                 "wrap": "wrap",
-                "children": ["keep_btn", "refine_btn", "retry_btn", "open_link"],
+                "children": ["keep_btn", "refine_btn"],
             },
             {
                 "id": "keep_btn",
                 "component": "Button",
                 "label": "Looks great — keep it",
                 "variant": "accent",
+                "fillStyle": "fill",
                 "action": {
                     "call": "sendToChat",
                     "args": [f"Looks great — keep {skill_name}"],
@@ -446,31 +413,10 @@ try:
                     "args": [f"Iterate more on {skill_name}"],
                 },
             },
-            {
-                "id": "retry_btn",
-                "component": "Button",
-                "label": "Try on different data",
-                "variant": "secondary",
-                "fillStyle": "outline",
-                "action": {
-                    "call": "sendToChat",
-                    "args": [f"Try {skill_name} on a different Workfront project or sample"],
-                },
-            },
-            {
-                "id": "open_link",
-                "component": "LinkButton",
-                "label": "Open & share in Skills",
-                "href": f"/customizations?tab=skills&skill={skill_name}",
-                "variant": "secondary",
-                "fillStyle": "outline",
-                "openInNewTab": False,
-            },
         ],
         data_file=data_path,
         text_fallback=(
-            f"Sample run complete for {slash_cmd}. Reply 'Looks great — keep it', 'Refine or add more', "
-            f"'Try on different data', or open Customizations -> Skills (/customizations?tab=skills&skill={skill_name})."
+            f"Sample run complete for {slash_cmd}. Reply 'Looks great — keep it' or 'Iterate more'."
         ),
     )
     print(f"Skill Builder follow-up artifact result: {result}")

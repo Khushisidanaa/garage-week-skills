@@ -39,14 +39,17 @@ Speak like a helpful teammate, never a developer:
      gracefully** — show whatever real context you did find, note calmly that
      you'll fill in the rest together, and never render empty `0` tiles or
      apologize awkwardly.
-3. **Propose defaults & ask pre-filled, grounded questions — never force them.**
-   - Do **not** artificially cap questions at 1, and do **not** ask filler
-     questions just to have a turn.
-   - Ask **only** the business decisions that are genuinely open after
-     discovery.
+3. **Only ask what's genuinely needed — never pitch the workflow before asking.**
+   - Do **not** say *"Here's your workflow / here's what it will do"* before
+     asking clarifying questions — it's too much text and hard to follow.
+   - If workspace discovery + the user's prompt already give all the right
+     context, **don't ask filler questions** — go straight to building the
+     workflow.
+   - If there are genuinely open business decisions, ask **only** those
+     essential questions directly via `ask_user_question`.
    - Whenever discovery reveals a likely setup, **pre-fill it as the
-     recommended default** (*"Here's what I found — does this look right?"*) so
-     the user can confirm in a single click or adjust what's different.
+     recommended default** so the user can confirm in a single click or adjust
+     what's different.
    - Every option in `ask_user_question` must reference **real** objects,
      templates, forms, portfolios, queues, or patterns observed in the
      workspace (plus an option to specify something else). Never ask generic
@@ -54,13 +57,12 @@ Speak like a helpful teammate, never a developer:
      name the actual templates.
    - Never batch dependent questions in the same turn (if Question B depends on
      Question A, ask Question A first).
-4. **Ship a working v1 fast, then make iteration effortless.**
-   - Don't trap the user in a multi-step blueprint approval ceremony before they
-     see value. Once the core goal and key defaults are confirmed, build a
-     clean, working **v1** right away.
-   - Present the v1 clearly with a **Try it on real data** button and an open
-     invitation to iterate (*"Here's your v1 — try it on live data, or tell me
-     what to tweak to make it better!"*).
+4. **Build fast, then offer two clear choices: Try in chat or Iterate more.**
+   - Don't call it a "v1" or trap the user in a multi-step blueprint approval
+     ceremony. Once the core questions are answered (or if context already
+     covers them), build the workflow right away.
+   - Present the finished workflow cleanly and ask if they want to **Try in
+     chat** or **Iterate more**.
 5. **Silent execution & clean internal tracking.** Quietly track:
    - **Discovered:** facts verified from live Workfront data
    - **Confirmed:** choices verified by the user
@@ -82,11 +84,11 @@ Speak like a helpful teammate, never a developer:
    (Python PTC, which is exempt from `visual_artifacts_gate`; if calling
    `add_artifact` directly, load `visual-artifacts` first):
    - **Card 1 — Workspace Snapshot** (`Template 1`): right after Workfront
-     discovery, immediately before your grounded confirmation/clarifying turn.
-   - **Card 2 — v1 Ready to Try & Iterate** (`Template 2`): right after saving
-     the v1 (or updated v2+) skill.
-   - **Card 3 — Post-Try-Me Iterate & Share** (`Template 3`): right after a
-     live **Try it on real data** run.
+     discovery, showing only what you found (no upfront workflow pitch).
+   - **Card 2 — Workflow Ready** (`Template 2`): right after saving or updating
+     the workflow, with **Try in chat** and **Iterate more**.
+   - **Card 3 — Post-Try Follow-Up** (`Template 3`): right after a live
+     **Try in chat** run.
    Keep chat prose outside each card to **1–2 crisp, warm sentences** — never
    repeat the card's contents as a bulleted wall of text. Always include a
    clean `text_fallback`.
@@ -184,46 +186,39 @@ As soon as discovery finishes, read `references/a2ui-artifacts.md` and render
 `surface_id="skill-builder-discovery"`):
 - **Rich discovery:** Show `StatusLight` (`positive`, `"Connected to Workfront"`),
   compact `Grid` of `MetricCard` tiles **only for categories with count > 0**,
-  `TagGroup` pills naming the real portfolios/templates/queues/teams found,
-  `LabeledValue` rows showing your **suggested defaults**, and a collapsible
-  `Disclosure` (`"See full workspace details"`) for deeper field/status notes.
+  `TagGroup` pills naming the real portfolios/templates/queues/teams found, and
+  a collapsible `Disclosure` (`"See full workspace details"`) for deeper
+  field/status notes.
 - **Sparse / partial discovery:** Show `StatusLight` (`notice`, `"Partial workspace context"`),
   omit any zero-count `MetricCard` tiles (or omit the `Grid` entirely if no
   counts > 0), show whatever real objects were found, and include a calm
   `InlineAlert` (`informative`): *"I found a few starting points above — we'll
   fill in the rest together below."*
+- **Do NOT pitch *"This is your workflow / here's what it will do"*** in or
+  around this card — just show what you found in the workspace.
 
-### 2C. Grounded, Pre-Filled Confirmation & Clarifying Questions
+### 2C. Clarifying Questions (Only If Needed)
 
 Immediately after rendering the Workspace Snapshot card:
 - Review **Discovered** vs. **Needs input**.
-- **If discovery + the user's prompt already gave enough to build a solid v1:**
-  - Ask **1 quick confirmation** via `ask_user_question`: *"Does this starting
-    setup look right for v1?"* with option 1 = `"Yes — build this v1 (Recommended)"`
-    and option 2 = `"Tweak a few details first"`. (Or if the user already
-    explicitly specified every detail, go straight to Step 3.)
-  - **If the user picks `"Tweak a few details first"`:** Do **NOT** reply with
-    plain-text questions. Immediately call **`ask_user_question`** in the same
-    chat with 1–2 concise, workflow-specific questions grounded in what you just
-    discovered (e.g., which portfolio/team/owner to scope to, preferred output
-    format, or what thresholds/fields to include), offering clickable options
-    (`multiSelect: true` where helpful) so they can pick one or more tweaks —
-    and relying on the built-in free-form **"Other"** text option (mentioning
-    they can also type anything custom) — before building v1.
+- **If workspace discovery + the user's prompt already gave all the right
+  context to build the workflow:**
+  - Do **not** ask filler confirmation questions or pitch a preview — go
+    straight to **Step 3** and build the workflow right away.
 - **If there are genuinely open business decisions** (e.g., which of 3 real
-  templates to use, which portfolio/team to scope to, or what output format /
-  approval rule they want):
-  - Ask **only the 1–2 essential questions** needed to build a clean v1 via
-    `ask_user_question` — framed around what you just found (*"Here's what I
-    found in your workspace — let me confirm a couple of details so v1 nails
-    it:"*).
-  - **Deliberately hold back the deeper / edge-case / polish questions** (e.g.,
-    urgency thresholds, stale-item cutoffs, secondary scopes, rebalancing
-    preferences, team/role membership rules, follow-up actions, output format
-    nuances) so v1 stays fast and effortless. You will surface those exact
-    held-back questions if the user clicks **Iterate more** after v1 is ready.
+  templates to use, which portfolio/team to scope to, or what thresholds /
+  output format they want):
+  - Ask **only the 1–3 essential questions** needed via `ask_user_question` —
+    with a brief 1-sentence lead-in (*"A couple of quick questions based on your
+    workspace so I build this right:"*). Do **not** describe the workflow first
+    and then ask questions.
+  - **Deliberately hold back secondary / edge-case / polish questions** (e.g.,
+    stale-item cutoffs, secondary scopes, rebalancing preferences, team/role
+    membership nuances, follow-up actions, output format polish) so we get to a
+    working workflow quickly. Surface those exact held-back questions if the
+    user clicks **Iterate more** after the workflow is built.
   - **Pre-fill recommended defaults** as the first option wherever live data
-    shows a clear pattern (e.g., `"Default to AI Platform + Epic Details form (Recommended)"`).
+    shows a clear pattern (e.g., `"AI Platform + Epic Details form (Recommended)"`).
   - **Ground every option in real workspace names** (plus an `"Other / specify"`
     choice). Never ask generic textbook checklists or technical/structural
     questions (never *"One combined skill vs. separate skills?"*).
@@ -231,12 +226,11 @@ Immediately after rendering the Workspace Snapshot card:
     depends on A's answer. If an answer picks a specific template/form/queue
     that needs a quick read-only probe, do that probe before asking anything
     else.
-- Once confirmed, move straight to **Step 3** — no separate blueprint approval
-  wall required.
+- Once answered, move straight to **Step 3** and build the workflow.
 
 ---
 
-## Step 3: Build & Auto-Save the Working v1
+## Step 3: Build & Auto-Save the Workflow
 
 1. Pick a short, lowercase hyphenated `<skill-name>` (e.g.,
    `weekly-project-health`, `intake-request-triage`, `campaign-launch-plan`).
@@ -271,33 +265,30 @@ Immediately after rendering the Workspace Snapshot card:
 
 ---
 
-## Step 4: Present v1 → Try on Real Data → Iterate Seamlessly → Share
+## Step 4: Present the Workflow → Try in Chat or Iterate More
 
-### 4A. Present v1 (Template 2 — Ready to Try & Iterate Card)
+### 4A. Present the Workflow (Template 2 — Workflow Ready Card)
 
 - Write **1 warm, crisp sentence** outside the card that includes the slash
-  command in backticks (e.g., *"Your v1 workflow `/<skill-name>` is ready! Try
-  it on real Workfront data to see how it feels, or tell me what you'd like to
-  refine."*).
-- Read `references/a2ui-artifacts.md` and render **Template 2 (Ready to Try &
-  Iterate Card)** via `execute_code` (`add_artifact`,
+  command in backticks and asks the two choices (e.g., *"Your `/<skill-name>`
+  workflow is ready — would you like to try it in chat, or iterate more?"*).
+- Read `references/a2ui-artifacts.md` and render **Template 2 (Workflow Ready
+  Card)** via `execute_code` (`add_artifact`,
   `surface_id="skill-builder-ready"`).
   - Keep it strictly single-column with:
-    - Title + version badge (`v1 · Ready to try`, or `v2 · Updated` after tweaks)
+    - Title + status badge (`Ready`, or `Updated` after iteration — never `v1`/`v2`)
     - Plain-language 1-line summary
     - `What it does` and `Using from your workspace` (`LabeledValue`)
     - Safety `StatusLight` (e.g., `positive` = `Read-only — won't modify Workfront`, or `notice` = `Previews changes before updating Workfront`)
     - Single `InlineAlert` teaching `/<skill-name>` in one friendly line
-    - Verified working action buttons:
-      - **Try it on real data** (`accent` `Button`, `sendToChat`)
+    - **Two clear action buttons only:**
+      - **Try in chat** (`accent` `fill` `Button`, `sendToChat`)
       - **Iterate more** (`secondary` `outline` `Button`, `sendToChat`)
-      - **Open in Skills** (`secondary` `outline` `LinkButton`, `href="/customizations?tab=skills&skill=<skill-name>"`)
-      - **Discard** (`negative` `outline` `Button`, `sendToChat`)
   - Always include a clean `text_fallback` and support plain-language replies.
 
-### 4B. Try It on Real Data (Live Sample Run)
+### 4B. Try in Chat (Live Sample Run)
 
-When the user clicks **Try it on real data** (or asks to test/try it):
+When the user clicks **Try in chat** (or asks to test/try it):
 1. Run `agents/explorer.md` in `try_me` mode (or execute the same bounded
    read-only Workfront check directly if subagents are unavailable).
 2. Present the live result clearly (use A2UI / `visual-artifacts` for clean
@@ -309,16 +300,14 @@ When the user clicks **Try it on real data** (or asks to test/try it):
    1–2 plain-language words if relevant.
 4. If the live run exposes a real business-rule edge case, mention it briefly so
    the user can decide whether to adjust it.
-5. Immediately render **Template 3 (Post-Try-Me Iterate & Share Card)** via
+5. Immediately render **Template 3 (Post-Try Follow-Up Card)** via
    `execute_code` (`add_artifact`, `surface_id="skill-builder-try-me-followup"`)
-   with 1 warm line (*"That's your v1 in action — want to iterate more on the
-   details, or keep it as-is?"*):
-   - **Looks great — keep it** (`accent` `Button`, `sendToChat`)
+   with 1 warm line (*"How did that look? You can keep it as-is or iterate more
+   on the details."*):
+   - **Looks great — keep it** (`accent` `fill` `Button`, `sendToChat`)
    - **Iterate more** (`secondary` `outline` `Button`, `sendToChat`)
-   - **Try on different data** (`secondary` `outline` `Button`, `sendToChat`)
-   - **Open & share in Skills** (`secondary` `outline` `LinkButton`, `href="/customizations?tab=skills&skill=<skill-name>"`)
 
-### 4C. Seamless Iteration & Sharing
+### 4C. Iterate More & Sharing
 
 - **Iterate more / Refine / Tweak:**
   - If the user already said *specifically* what to change in their message,
@@ -329,14 +318,13 @@ When the user clicks **Try it on real data** (or asks to test/try it):
     - Do **NOT** present a meta-menu of feature ideas like *"What would you
       like to improve? [ ] Add X [ ] Change Y [ ] Adjust Z"*.
     - Instead, **directly ask the 2–4 real, deeper clarifying questions you
-      deliberately skipped in Step 2 to keep v1 quick and lightweight!**
+      deliberately skipped in Step 2 to keep the build fast!**
     - Call `ask_user_question` right in the same chat with those 2–4 concrete
       questions (each as its own tab/question with clear clickable choices, a
       recommended default where appropriate, and the built-in free-form
       **"Other"** text input so they can also type any custom rule).
-    - Frame it in 1 brief, friendly sentence before the card: *"To keep v1
-      quick, I skipped a few deeper details — answer any of these to dial it in
-      (or type your own):"*
+    - Frame it in 1 brief, friendly sentence before the card: *"Here are a few
+      deeper details we can dial in (or type your own):"*
     - Examples of the kind of skipped deeper questions to ask (tailored to the
       actual workflow):
       - **Thresholds & edge cases:** *"How many days overdue should flag as
@@ -353,12 +341,12 @@ When the user clicks **Try it on real data** (or asks to test/try it):
         nudges`)
   - After they submit their answers, update
     `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately, summarize what
-    changed in 1–2 plain lines, and re-render **Template 2** (with updated
-    version badge e.g. `v2 · Updated`) — or re-run **Try it on real data**
-    directly if they asked to see it right away.
+    changed in 1–2 plain lines, and re-render **Template 2** (with `"Updated"`
+    badge) — or run **Try in chat** directly if they asked to see it right away.
 - **Looks great — keep it:**
   - Confirm in 1–2 warm lines that `/<skill-name>` is saved and ready anytime,
-    and let them know they can use the **Share with team** button below (or
-    **Open in Skills**) to share it with teammates or Workfront teams/groups.
+    and let them know they can use **Share with team** to share it with
+    teammates or Workfront teams/groups.
 - **Discard:**
-  - Remove `${AGENT_SKILLS_ROOT}/<skill-name>` (`rm -rf`) and confirm cleanup.
+  - If the user asks to discard or delete the workflow, remove
+    `${AGENT_SKILLS_ROOT}/<skill-name>` (`rm -rf`) and confirm cleanup.
