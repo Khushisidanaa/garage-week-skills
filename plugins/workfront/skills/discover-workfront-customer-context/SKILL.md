@@ -98,7 +98,10 @@ and their fields, or dominant defaults on recent records. Extra read-only
 exploration is encouraged whenever it replaces generic questions with real,
 instance-grounded options and observed defaults. Still keep probes bounded
 (~15 to 25 recent active and completed records per entity) and dig into
-secondary branches only after the user confirms them.
+secondary branches only after the user confirms them. If the caller passes
+verified baseline workspace context from Business Context, reuse it and only
+probe entities, fields, forms, or templates that are missing or newly relevant
+to this use case.
 
 ### Check Experience League Docs When Multiple Patterns Exist
 

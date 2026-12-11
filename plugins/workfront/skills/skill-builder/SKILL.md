@@ -91,22 +91,47 @@ Speak like a helpful teammate, never a developer:
    repeat the card's contents as a bulleted wall of text. Always include a
    clean `text_fallback`.
 
-## User Memory (Optional, Best Effort)
+## Business Context (Reuse & Save)
 
-- **Reuse first:** If user memory is already present in context (role,
-  team/portfolio, reporting cadence, or output format), use it to pre-fill
-  defaults and skip asking those questions again.
-- **Save only durable context:** Save durable profile facts or recurring
-  preferences (role, focus area/portfolio, preferred format/cadence) — never
-  one-off task details.
-- **Explicit cue in current message:** If the user explicitly says *"remember..."*,
-  *"always..."*, *"from now on..."*, or *"keep in mind..."* with durable
-  context, call `update_memories` in the same turn.
-- **No mid-flow interruptions:** If durable preferences came up without an
-  explicit cue, don't interrupt; optionally offer a **Save preferences** action
-  in Step 4 (`"Remember that my role is <role>..."`).
-- **Graceful fallback:** If `update_memories` is unavailable or returns
-  disabled/not configured, skip silently and never mention memory errors.
+Page: `${AGENT_USER_CONTEXT_ROOT}/workfront-context.md`. Use normal read/write
+tools only. If `${AGENT_USER_CONTEXT_ROOT}` is unavailable, skip silently and
+never mention context errors to the user.
+
+- **Read first (before Step 1 and Step 2):** Read the page before intake and
+  discovery to reuse already-known role, portfolios/programs, canonical
+  templates, active custom forms/fields, statuses, naming conventions, hygiene
+  exclusions, and confirmed business rules. Only probe live data for what is
+  missing or new for the current use case.
+- **Save confirmed, reusable findings (after Step 2 / during Step 3):** Store
+  durable workspace facts that should not have to be discovered again (active
+  forms/fields and stale duplicates, canonical templates, authoritative
+  mechanisms, portfolios/programs, hygiene rules, confirmed defaults). Never
+  save one-off task details, record GUIDs, named people/PII, or sensitive
+  values.
+- **Write/update format:** Read the existing page first and merge new findings
+  without dropping prior sections. YAML frontmatter is required for sync and
+  `confidence` must be numeric:
+
+  ```markdown
+  ---
+  filename: workfront-context.md
+  title: Workfront Workspace Context
+  category: operating-conventions
+  confidence: 1.0
+  ---
+
+  ## Role & Focus Areas
+  ...
+
+  ## Canonical Templates, Forms & Fields
+  ...
+
+  ## Confirmed Conventions & Exclusions
+  ...
+  ```
+
+- **Verify:** If a sync error appears, fix the frontmatter and rewrite. Read
+  the page back to confirm it saved.
 
 ---
 
@@ -139,10 +164,12 @@ Speak like a helpful teammate, never a developer:
 
 ### 2A. Run Live Workfront Discovery
 
-Load and run **`discover-workfront-customer-context`** with the user's goal and
-any details they shared. Inspect the live Workfront entities relevant to their
-goal (portfolios, programs, active projects, templates + their tasks, custom
-forms, request queues, teams, statuses, and field fill rates).
+Load and run **`discover-workfront-customer-context`** with the user's goal,
+any details they shared, and any baseline facts already loaded from Business
+Context (so discovery skips re-probing what is already verified). Inspect the
+live Workfront entities relevant to their goal (portfolios, programs, active
+projects, templates + their tasks, custom forms, request queues, teams,
+statuses, and field fill rates).
 
 *(If `discover-workfront-customer-context` is unavailable or returns sparse
 results, run lightweight read-only Workfront probes directly — never block or
@@ -238,6 +265,9 @@ Immediately after rendering the Workspace Snapshot card:
      values in the skill file.
 3. Saving the file triggers `skill_sync` to validate and publish automatically.
    If `skill_sync` flags a lint issue, fix it silently and re-save.
+4. Merge any newly confirmed, reusable workspace facts into
+   `${AGENT_USER_CONTEXT_ROOT}/workfront-context.md` (following **Business
+   Context** above) so future automations do not need to re-discover them.
 
 ---
 
