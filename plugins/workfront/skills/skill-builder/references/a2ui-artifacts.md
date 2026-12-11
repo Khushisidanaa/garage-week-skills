@@ -316,12 +316,12 @@ try:
             {
                 "id": "tweak_btn",
                 "component": "Button",
-                "label": "Improve or tweak",
+                "label": "Iterate more",
                 "variant": "secondary",
                 "fillStyle": "outline",
                 "action": {
                     "call": "sendToChat",
-                    "args": [f"I want to improve or tweak {skill_name}"],
+                    "args": [f"Iterate more on {skill_name}"],
                 },
             },
             {
@@ -348,7 +348,7 @@ try:
         data_file=data_path,
         text_fallback=(
             f"Your Workfront workflow ({slash_cmd}) is ready! Reply 'Try it on real data' to test it live, "
-            f"'Improve or tweak' to refine it, or open it in Customizations -> Skills (/customizations?tab=skills&skill={skill_name})."
+            f"'Iterate more' to dial in the deeper details, or open it in Customizations -> Skills (/customizations?tab=skills&skill={skill_name})."
         ),
     )
     print(f"Skill Builder ready artifact result: {result}")
@@ -379,7 +379,7 @@ try:
                     "statusLabel": "Sample run complete",
                     "nextSteps": (
                         f"Happy with how {slash_cmd} ran? Keep it and share it with your team. "
-                        "Want to change the format, add a filter, or cover another team? Click 'Refine or add more' — we can iterate as much as you like."
+                        "Want to dial in thresholds, edge cases, or formatting? Click 'Iterate more' and I'll walk through the deeper questions I skipped for v1."
                     ),
                 }
             },
@@ -438,12 +438,12 @@ try:
             {
                 "id": "refine_btn",
                 "component": "Button",
-                "label": "Refine or add more",
+                "label": "Iterate more",
                 "variant": "secondary",
                 "fillStyle": "outline",
                 "action": {
                     "call": "sendToChat",
-                    "args": [f"I want to refine {skill_name} based on this sample run"],
+                    "args": [f"Iterate more on {skill_name}"],
                 },
             },
             {

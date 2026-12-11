@@ -186,9 +186,15 @@ Immediately after rendering the Workspace Snapshot card:
 - **If there are genuinely open business decisions** (e.g., which of 3 real
   templates to use, which portfolio/team to scope to, or what output format /
   approval rule they want):
-  - Ask **only those open questions** via `ask_user_question` — framed around
-    what you just found (*"Here's what I found in your workspace — let me
-    confirm a couple of details so v1 nails it:"*).
+  - Ask **only the 1–2 essential questions** needed to build a clean v1 via
+    `ask_user_question` — framed around what you just found (*"Here's what I
+    found in your workspace — let me confirm a couple of details so v1 nails
+    it:"*).
+  - **Deliberately hold back the deeper / edge-case / polish questions** (e.g.,
+    urgency thresholds, stale-item cutoffs, secondary scopes, rebalancing
+    preferences, team/role membership rules, follow-up actions, output format
+    nuances) so v1 stays fast and effortless. You will surface those exact
+    held-back questions if the user clicks **Iterate more** after v1 is ready.
   - **Pre-fill recommended defaults** as the first option wherever live data
     shows a clear pattern (e.g., `"Default to AI Platform + Epic Details form (Recommended)"`).
   - **Ground every option in real workspace names** (plus an `"Other / specify"`
@@ -254,7 +260,7 @@ Immediately after rendering the Workspace Snapshot card:
     - Single `InlineAlert` teaching `/<skill-name>` in one friendly line
     - Verified working action buttons:
       - **Try it on real data** (`accent` `Button`, `sendToChat`)
-      - **Improve or tweak** (`secondary` `outline` `Button`, `sendToChat`)
+      - **Iterate more** (`secondary` `outline` `Button`, `sendToChat`)
       - **Open in Skills** (`secondary` `outline` `LinkButton`, `href="/customizations?tab=skills&skill=<skill-name>"`)
       - **Discard** (`negative` `outline` `Button`, `sendToChat`)
   - Always include a clean `text_fallback` and support plain-language replies.
@@ -275,41 +281,50 @@ When the user clicks **Try it on real data** (or asks to test/try it):
    the user can decide whether to adjust it.
 5. Immediately render **Template 3 (Post-Try-Me Iterate & Share Card)** via
    `execute_code` (`add_artifact`, `surface_id="skill-builder-try-me-followup"`)
-   with 1 warm line (*"That's your v1 in action — want to tweak anything to make
-   it even better, or keep it as-is?"*):
+   with 1 warm line (*"That's your v1 in action — want to iterate more on the
+   details, or keep it as-is?"*):
    - **Looks great — keep it** (`accent` `Button`, `sendToChat`)
-   - **Refine or add more** (`secondary` `outline` `Button`, `sendToChat`)
+   - **Iterate more** (`secondary` `outline` `Button`, `sendToChat`)
    - **Try on different data** (`secondary` `outline` `Button`, `sendToChat`)
    - **Open & share in Skills** (`secondary` `outline` `LinkButton`, `href="/customizations?tab=skills&skill=<skill-name>"`)
 
 ### 4C. Seamless Iteration & Sharing
 
-- **Improve / Refine / Tweak / Iterate more:**
+- **Iterate more / Refine / Tweak:**
   - If the user already said *specifically* what to change in their message,
     update `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately.
-  - **If they clicked `Improve or tweak` or `Refine or add more` (or said
-    *"iterate more"*, *"tweak it"*, *"make it better"*) without specifying the
-    exact change yet:**
+  - **If they clicked `Iterate more` (or said *"iterate more"*, *"tweak it"*,
+    *"make it better"*) without specifying a single edit yet:**
     - Do **NOT** ask an open-ended plain-text question.
-    - **Automatically call `ask_user_question` right in the same chat** with
-      3–4 smart, clickable refinement options tailored to the workflow you just
-      built (and to anything noticed during the live run, if they ran it) —
-      using `multiSelect: true` so they can check multiple improvements at once
-      — plus a built-in free-form text option (**"Other"** is automatically
-      included in the inline questionnaire so they can type any custom request
-      in their own words).
-    - Example tailored options for a project health workflow:
-      - `"Scope to a specific portfolio, program, or owner"`
-      - `"Change output format (e.g. Slack update, exec bullets, table)"`
-      - `"Adjust health flags, thresholds, or columns shown"`
-      - `"Add a follow-up action (e.g. draft owner check-ins or update Workfront)"`
-    - If a chosen option needs 1 quick follow-up detail (e.g., *which* real
-      portfolio or format), ask 1 targeted `ask_user_question` grounded in the
-      real workspace entities from Step 2 (with clickable options + free-form
-      text) before editing.
-  - After updating `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md`, summarize what
-    changed in 1–2 plain lines and re-render **Template 2** (with updated
-    version badge e.g. `v2 · Updated`) or re-run **Try it on real data**
+    - Do **NOT** present a meta-menu of feature ideas like *"What would you
+      like to improve? [ ] Add X [ ] Change Y [ ] Adjust Z"*.
+    - Instead, **directly ask the 2–4 real, deeper clarifying questions you
+      deliberately skipped in Step 2 to keep v1 quick and lightweight!**
+    - Call `ask_user_question` right in the same chat with those 2–4 concrete
+      questions (each as its own tab/question with clear clickable choices, a
+      recommended default where appropriate, and the built-in free-form
+      **"Other"** text input so they can also type any custom rule).
+    - Frame it in 1 brief, friendly sentence before the card: *"To keep v1
+      quick, I skipped a few deeper details — answer any of these to dial it in
+      (or type your own):"*
+    - Examples of the kind of skipped deeper questions to ask (tailored to the
+      actual workflow):
+      - **Thresholds & edge cases:** *"How many days overdue should flag as
+        critical?"* (`3+ days (Recommended)` / `7+ days` / `14+ days`) or
+        *"How should we handle very old/stale items (>90 days)?"* (`Exclude` /
+        `Separate 'Stale' section` / `Include all`)
+      - **Data & membership rules:** *"Should capacity/ownership use all
+        team/role memberships or only each person's home team/role?"*
+      - **Action & rebalancing rules:** *"When someone is overallocated, what
+        should the workflow recommend first?"* (`Reassign to available same-role
+        teammate` / `Split or contour hours` / `Shift task dates`)
+      - **Output & follow-up:** *"How should the output be formatted?"* (`Table
+        grouped by person` / `Slack-ready digest` / `Exec summary + draft
+        nudges`)
+  - After they submit their answers, update
+    `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately, summarize what
+    changed in 1–2 plain lines, and re-render **Template 2** (with updated
+    version badge e.g. `v2 · Updated`) — or re-run **Try it on real data**
     directly if they asked to see it right away.
 - **Looks great — keep it:**
   - Confirm in 1–2 warm lines that `/<skill-name>` is saved and ready anytime,
