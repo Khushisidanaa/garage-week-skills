@@ -175,6 +175,14 @@ Immediately after rendering the Workspace Snapshot card:
     setup look right for v1?"* with option 1 = `"Yes — build this v1 (Recommended)"`
     and option 2 = `"Tweak a few details first"`. (Or if the user already
     explicitly specified every detail, go straight to Step 3.)
+  - **If the user picks `"Tweak a few details first"`:** Do **NOT** reply with
+    plain-text questions. Immediately call **`ask_user_question`** in the same
+    chat with 1–2 concise, workflow-specific questions grounded in what you just
+    discovered (e.g., which portfolio/team/owner to scope to, preferred output
+    format, or what thresholds/fields to include), offering clickable options
+    (`multiSelect: true` where helpful) so they can pick one or more tweaks —
+    and relying on the built-in free-form **"Other"** text option (mentioning
+    they can also type anything custom) — before building v1.
 - **If there are genuinely open business decisions** (e.g., which of 3 real
   templates to use, which portfolio/team to scope to, or what output format /
   approval rule they want):
@@ -276,16 +284,33 @@ When the user clicks **Try it on real data** (or asks to test/try it):
 
 ### 4C. Seamless Iteration & Sharing
 
-- **Improve / Refine / Tweak:**
-  - If the user already said what to change, update
-    `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately.
-  - If they clicked **Improve or tweak** without specifying what yet, ask 1
-    brief, friendly question (*"What would you like to adjust? For example:
-    change the output format, filter to a specific portfolio/team, add another
-    step, or adjust the tone."*).
-  - After updating, summarize what changed in 1–2 plain lines and re-render
-    **Template 2** (with updated version badge e.g. `v2 · Updated`) or re-run
-    **Try it on real data** directly if they asked to see it right away.
+- **Improve / Refine / Tweak / Iterate more:**
+  - If the user already said *specifically* what to change in their message,
+    update `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately.
+  - **If they clicked `Improve or tweak` or `Refine or add more` (or said
+    *"iterate more"*, *"tweak it"*, *"make it better"*) without specifying the
+    exact change yet:**
+    - Do **NOT** ask an open-ended plain-text question.
+    - **Automatically call `ask_user_question` right in the same chat** with
+      3–4 smart, clickable refinement options tailored to the workflow you just
+      built (and to anything noticed during the live run, if they ran it) —
+      using `multiSelect: true` so they can check multiple improvements at once
+      — plus a built-in free-form text option (**"Other"** is automatically
+      included in the inline questionnaire so they can type any custom request
+      in their own words).
+    - Example tailored options for a project health workflow:
+      - `"Scope to a specific portfolio, program, or owner"`
+      - `"Change output format (e.g. Slack update, exec bullets, table)"`
+      - `"Adjust health flags, thresholds, or columns shown"`
+      - `"Add a follow-up action (e.g. draft owner check-ins or update Workfront)"`
+    - If a chosen option needs 1 quick follow-up detail (e.g., *which* real
+      portfolio or format), ask 1 targeted `ask_user_question` grounded in the
+      real workspace entities from Step 2 (with clickable options + free-form
+      text) before editing.
+  - After updating `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md`, summarize what
+    changed in 1–2 plain lines and re-render **Template 2** (with updated
+    version badge e.g. `v2 · Updated`) or re-run **Try it on real data**
+    directly if they asked to see it right away.
 - **Looks great — keep it:**
   - Confirm in 1–2 warm lines that `/<skill-name>` is saved and ready anytime,
     and let them know they can use the **Share with team** button below (or
