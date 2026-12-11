@@ -65,11 +65,13 @@ Speak like a helpful teammate, never a developer:
    - **Discovered:** facts verified from live Workfront data
    - **Confirmed:** choices verified by the user
    - **Needs input:** only the genuinely open business rules
-   - **Never narrate internal steps** between tool calls — never say *"I'll
-     load the data query skill..."*, *"Let me check the card templates..."*,
-     *"Now let me render the card..."*, or *"The visual card couldn't render..."*.
-     Call skills, read references, query Workfront, and render cards silently
-     so the user only sees crisp, warm, meaningful messages.
+   - **Never narrate internal steps** between tool calls — after your 1-sentence
+     opener, emit **zero assistant text** between tool calls until the A2UI card
+     is rendered. Never say *"Good — I can see..."*, *"I'll load the data query
+     skill..."*, *"Let me check the approvals reference / card templates..."*,
+     *"Now let me render the card..."*, or *"The visual card couldn't
+     render..."*. Call skills, read references, query Workfront, and render
+     cards silently so the user only sees crisp, warm, meaningful messages.
    - **Never repeat your opener** — say your warm 1-sentence discovery opener
      once, not before and after checking existing skills.
    - **Clean markdown when writing plain text** — use `###` headings (never `#`
@@ -144,7 +146,9 @@ forms, request queues, teams, statuses, and field fill rates).
 
 *(If `discover-workfront-customer-context` is unavailable or returns sparse
 results, run lightweight read-only Workfront probes directly — never block or
-fail just because full context isn't populated yet.)*
+fail just because full context isn't populated yet. Run all discovery queries,
+reference file reads, and card rendering silently in back-to-back tool calls —
+emit no commentary between tool calls.)*
 
 ### 2B. Showcase What You Found (Template 1 — Workspace Snapshot Card)
 
