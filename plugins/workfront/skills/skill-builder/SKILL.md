@@ -260,6 +260,12 @@ Immediately after rendering the Workspace Snapshot card:
      - Exclude obvious test/demo/noise records.
      - Require explicit user confirmation (with a clear dry-run preview) before
        any create, update, or delete action in Workfront.
+     - Long lists: if the workflow returns a list of records that can run
+       past 10 rows, copy the block from `references/dashboard-offer.md`
+       verbatim (only `<records>` changes) so the skill shows a 10-row preview
+       and always asks whether to save the full list as a Workfront dashboard.
+       Before saving, check the file contains the heading
+       `## Long results: show a preview, then offer a dashboard`; if not, add it.
    - Strict redaction: never embed record GUIDs, named people/PII, or sensitive
      values in the skill file.
 3. Saving the file triggers `skill_sync` to validate and publish automatically.
@@ -299,6 +305,10 @@ When the user clicks **Try in chat** (or asks to test/try it):
 2. Present the live result clearly (use A2UI / `visual-artifacts` for clean
    tables or multi-item previews; show an explicit dry-run preview for any
    write step).
+   - If the sample is a list longer than 10 rows, show only the first 10
+     with "Showing 10 of N", plus one line that the workflow will offer to
+     save the full list as a Workfront dashboard when it runs (see
+     `references/dashboard-offer.md`). Don't ask or create anything here.
 3. Silently auto-patch mechanical issues (broken queries, wrong field paths,
    timeout risks, noise leaks, missing blank-field fallbacks) directly into
    `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md`, and note what you tightened in
