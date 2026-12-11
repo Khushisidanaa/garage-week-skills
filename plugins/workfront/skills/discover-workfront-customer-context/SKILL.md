@@ -177,6 +177,12 @@ Adapt this progression to the use case, going deeper only where relevant:
      completed history for behavioral proxies. Note hygiene noise (demo/test
      records, bot/service accounts, stale backlog, 0-hour/missing-date work)
      and any query/API limits (e.g. wide-query timeouts).
+   - **Reporting and Canvas Dashboards:** Note whether `reporting_*` tools are
+     available on the selected connector. When the use case involves reporting,
+     summaries, or recurring lists, lightly check existing dashboards/reports
+     (read-only, e.g. `reporting_read`) for naming, columns, or views to reuse,
+     and note when sampled list queries exceed 10 rows (`totalCount > 10`) as
+     candidates for a 10-row preview + saved Canvas Dashboard.
 
 ### Use Subagents Selectively
 
@@ -227,7 +233,8 @@ Return one concise, use-case-scoped Markdown summary with:
 2. **Findings by relevant area:** entities, stock fields and value
    patterns, active custom forms/fields (with descriptions, usage/coverage
    notes, and flagged stale fields), templates, and other relevant context
-   (queues, governance, proxy signals, hygiene/query traps), plus a brief note
+   (queues, governance, reporting/dashboards, proxy signals, hygiene/query
+   traps), plus a brief note
    on areas skipped. Report meaningful pending/partial/missing/error gaps within
    this existing summary. Separate map candidates from live-verified findings;
    do not include raw maps or user profiles.
