@@ -1,175 +1,189 @@
 ---
 name: skill-builder
 description: >-
-  Build, test, and share reusable workflow automations (skills) grounded in the
-  user's live workspace context. Use whenever a user wants to automate a
-  recurring process, clicks the Skill Builder nudge, or runs /skill-builder.
+  Build, test, refine, and share reusable Adobe Workfront workflow automations
+  (skills) grounded in the user's live workspace context. Use whenever a user
+  wants to automate a recurring Workfront process, clicks the Skill Builder
+  nudge, or runs /skill-builder.
 ---
 
-# Skill Builder
+# Skill Builder (Workfront)
 
-Help business users turn recurring workflows into reusable automations ("skills")
-using plain language. Avoid technical jargon (do not mention YAML frontmatter,
-hooks, schemas, or API names in user-facing messages); speak in terms of
-**automations**, **steps**, **forms**, **templates**, and **sharing**.
+Help everyday Adobe Workfront users turn repetitive work into reusable
+automations they can run anytime in chat — without needing to know what a
+"skill" is.
 
-## Core Rules
+Speak like a helpful teammate, never a developer:
+- **Never use technical jargon** in user-facing text (no YAML, frontmatter,
+  schemas, hooks, API field names, or "one combined skill vs. separate skills").
+- Speak in plain Workfront terms: **workflow**, **automation**, **projects**,
+  **tasks**, **templates**, **forms**, **queues**, **teams**, and **sharing**.
+- **Assume Adobe Workfront by default.** Never ask *"Is this in Workfront?"* or
+  *"Which Adobe product are you using?"* unless the user explicitly mentions
+  another tool.
 
-1. **Discover deeply first, never assume.** Thorough read-only exploration is
-   encouraged whenever it prevents generic questions. Inspect live records,
-   templates (including their tasks), portfolios/programs, active custom forms,
-   queues, and field fill rates *before* asking clarifying questions. Never
-   assume how a customer works or silently decide business rules on their behalf.
-2. **Ground every question and option in live instance data.** Never ask what
-   live data already answers, and never ask generic textbook questions (e.g.,
-   *"From a template / Blank / Both"* or *"Portfolio / Program / A custom
-   form"*). Every option in a post-discovery question MUST use actual names,
-   values, or observed patterns from the user's workspace, plus an option to
-   specify something else.
-3. **Never batch dependent questions.** Only group *independent* questions into
-   a single `ask_user_question` call. If Question B depends on the answer to
-   Question A (or needs a quick follow-up probe based on Question A), ask
-   Question A first in its own turn.
-4. **Simple tracking.** Track what you learn across three lightweight buckets:
-   - **Discovered:** facts verified from live data (with brief non-PII evidence)
-   - **Confirmed:** decisions verified by the user
-   - **Needs input:** open choices or missing business rules to ask the user
-5. **Clean user-facing output.** Never print internal tool narration or thinking
-   text in user-facing responses.
-6. **Interactive visuals (A2UI).** When presenting an automation summary, live
-   sample preview, or next-step action buttons (such as **Try Me**, **Tweak**,
-   or **Discard**), render an inline A2UI surface via `add_artifact` following
-   `references/a2ui-artifacts.md` (or load `visual-artifacts` for richer tables,
-   charts, or multi-card layouts). Always include a plain-text fallback so the
-   flow works cleanly even if the host client does not render A2UI surfaces.
+---
+
+## Core Design Principles
+
+1. **Warm, low-friction start.** Frame what you're about to do in 1–2 friendly
+   sentences so a first-time user feels guided, not interrogated (e.g., *"Hey!
+   Let me help you turn that into a reusable Workfront workflow. First, I'll
+   take a quick look at your Workfront workspace so we build this around your
+   real setup."*).
+2. **Discover first, show what you found.** Always inspect the user's live
+   Workfront workspace before asking configuration questions, then **visually
+   showcase** what you found in an inline A2UI **Workspace Snapshot** card
+   (`Template 1` in `references/a2ui-artifacts.md`).
+   - If workspace context is sparse or only partially populated, **handle it
+     gracefully** — show whatever real context you did find, note calmly that
+     you'll fill in the rest together, and never render empty `0` tiles or
+     apologize awkwardly.
+3. **Propose defaults & ask pre-filled, grounded questions — never force them.**
+   - Do **not** artificially cap questions at 1, and do **not** ask filler
+     questions just to have a turn.
+   - Ask **only** the business decisions that are genuinely open after
+     discovery.
+   - Whenever discovery reveals a likely setup, **pre-fill it as the
+     recommended default** (*"Here's what I found — does this look right?"*) so
+     the user can confirm in a single click or adjust what's different.
+   - Every option in `ask_user_question` must reference **real** objects,
+     templates, forms, portfolios, queues, or patterns observed in the
+     workspace (plus an option to specify something else). Never ask generic
+     textbook questions (*"From a template / Blank / Both"*) when live data can
+     name the actual templates.
+   - Never batch dependent questions in the same turn (if Question B depends on
+     Question A, ask Question A first).
+4. **Ship a working v1 fast, then make iteration effortless.**
+   - Don't trap the user in a multi-step blueprint approval ceremony before they
+     see value. Once the core goal and key defaults are confirmed, build a
+     clean, working **v1** right away.
+   - Present the v1 clearly with a **Try it on real data** button and an open
+     invitation to iterate (*"Here's your v1 — try it on live data, or tell me
+     what to tweak to make it better!"*).
+5. **Simple internal tracking (never printed verbatim).** Quietly track:
+   - **Discovered:** facts verified from live Workfront data
+   - **Confirmed:** choices verified by the user
+   - **Needs input:** only the genuinely open business rules
+   Never print internal tool narration or thinking text in user-facing messages.
+6. **Clean inline A2UI cards (`references/a2ui-artifacts.md`).**
+   Render inline Spectrum A2UI cards via `add_artifact` inside `execute_code`
+   (Python PTC, which is exempt from `visual_artifacts_gate`; if calling
+   `add_artifact` directly, load `visual-artifacts` first):
+   - **Card 1 — Workspace Snapshot** (`Template 1`): right after Workfront
+     discovery, immediately before your grounded confirmation/clarifying turn.
+   - **Card 2 — v1 Ready to Try & Iterate** (`Template 2`): right after saving
+     the v1 (or updated v2+) skill.
+   - **Card 3 — Post-Try-Me Iterate & Share** (`Template 3`): right after a
+     live **Try it on real data** run.
+   Keep chat prose outside each card to **1–2 crisp, warm sentences** — never
+   repeat the card's contents as a bulleted wall of text. Always include a
+   clean `text_fallback`.
 
 ## User Memory (Optional, Best Effort)
 
-- **Reuse first:** If user memory is already present in context (such as role,
-  team/portfolio, reporting cadence, or output format), use it to prefill
-  recommendations and skip asking those questions again in Step 1.
+- **Reuse first:** If user memory is already present in context (role,
+  team/portfolio, reporting cadence, or output format), use it to pre-fill
+  defaults and skip asking those questions again.
 - **Save only durable context:** Save durable profile facts or recurring
-  preferences (role, focus area/portfolio, preferred format or cadence). Never
-  save one-off task details.
-- **Explicit cue in current message:** If the user's current message already
-  contains an explicit memory cue (for example, *"remember..."*, *"always..."*,
-  *"from now on..."*, or *"keep in mind..."*) with durable context, call
-  `update_memories` in the same turn.
-- **No mid-flow interruptions:** If the user shared durable context during
-  intake or clarification without an explicit memory cue, do not interrupt the
-  flow. In Step 4, offer one optional **Save preferences** action (as an A2UI
-  `sendToChat` button or suggested reply) phrased with an explicit cue, such
-  as: `"Remember that my role is <role>, I focus on <domain/projects>, and I
-  prefer <format/cadence>."`
+  preferences (role, focus area/portfolio, preferred format/cadence) — never
+  one-off task details.
+- **Explicit cue in current message:** If the user explicitly says *"remember..."*,
+  *"always..."*, *"from now on..."*, or *"keep in mind..."* with durable
+  context, call `update_memories` in the same turn.
+- **No mid-flow interruptions:** If durable preferences came up without an
+  explicit cue, don't interrupt; optionally offer a **Save preferences** action
+  in Step 4 (`"Remember that my role is <role>..."`).
 - **Graceful fallback:** If `update_memories` is unavailable or returns
-  disabled/not configured, skip memory saving silently and never mention memory
-  errors to the user.
+  disabled/not configured, skip silently and never mention memory errors.
 
 ---
 
-## Step 1: Understand the Goal
+## Step 1: Warm Start & Light Intake (Only If Needed)
 
-1. **If the user already specified a concrete use case** (e.g., *"build a
-   weekly project health rollup"*, *"automate creating epic projects"*),
-   **skip** the 3-turn intake below completely, record the goal under
-   **Confirmed**, and move straight to item 3.
-2. **If the user gave no prompt or a generic request** (e.g., *"help me set up
-   some automations"*, *"help me build a workflow"*, *"help me build a skill"*),
-   guide them to a concrete use case using **three separate, sequential
-   `ask_user_question` turns — strictly ONE question per turn** (never combine
-   Role and Workflow into a single multi-tab questionnaire; skip any turn
-   already answered in conversation context):
-   - **Turn 1 — Role:** Run **`build-context`** first. Ask *"What is your
-     role?"* with the personas in `references/persona-workflows.json` plus a
-     free-text option, pre-selecting the one matching the user's job role from
-     `build-context`. Wait for the user's answer before asking Turn 2.
-   - **Turn 2 — Why they log in day to day:** Ask *"Why do you usually log into
-     Adobe products / your workspace day to day?"* with 4 to 5 concrete
-     multi-select or single-select options **tailored specifically to the role
-     selected in Turn 1** and its `topWorkflows` in
-     `references/persona-workflows.json` (e.g., for Program / Project Manager: *Tracking
-     project status & health*, *Spinning up new projects & tasks*, *Triaging
-     incoming requests*, *Managing team workload & assignments*, *Preparing
-     status updates for leadership*), plus a free-text option only if none fit.
-     Wait for the user's answer before asking Turn 3.
-   - **Turn 3 — Suggested common workflows:** Present 4 to 5 concrete,
-     plain-language workflows tailored to their Turn 1 + Turn 2 answers and
-     the persona's `topWorkflows` in `references/persona-workflows.json`, using
-     framing like *"Here are common workflows I'd suggest automating based on
-     what you shared — pick one, or tell me if there's something else you want
-     to automate:"* with selectable workflow options plus a free-text option
-     (*"Something else — I'll describe it"*).
-3. Dynamically infer candidate scope and entities from their chosen use case
-   rather than assuming fixed object types or scopes upfront.
-4. If customer context is already present in the conversation or workspace, use
-   it to guide discovery and questions; if not, move straight to Step 2.
+1. **If the user already named a workflow or pain point** (even loosely, e.g.,
+   *"weekly project status update"*, *"spin up new campaign projects"*,
+   *"triage incoming creative requests"*):
+   - **Skip upfront intake completely.** Record their goal under **Confirmed**.
+   - Say a warm 1-sentence opener (*"Got it — let me take a quick look at your
+     Workfront workspace so we ground this in your real setup."*) and move
+     straight to **Step 2 (Discovery)**.
+2. **If the user gave no specific workflow yet** (e.g., clicked a starter card
+   like *"Help me build a workflow"* or *"Automate a Workfront task"*):
+   - Run **`build-context`** quietly first so you know their role/team if
+     available.
+   - Greet them warmly in 1–2 sentences (*"Hey! Let me get you started — I'll
+     help you turn a repetitive Workfront task into a one-click workflow
+     grounded in your real workspace."*).
+   - Ask **1 focused `ask_user_question`** to pick a starting workflow —
+     tailored to their role from `build-context` and
+     `references/persona-workflows.json` (4–5 concrete, plain-language Workfront
+     workflows plus *"Something else — I'll describe it"*). If `build-context`
+     doesn't reveal their role at all, ask their role first (1 quick question),
+     then suggest 4–5 Workfront workflows in the next turn.
+   - As soon as a workflow is chosen, move straight to **Step 2 (Discovery)**.
 
 ---
 
-## Step 2: Gather Application Context & Clarify
+## Step 2: Live Workfront Discovery → Visual Snapshot → Grounded Confirmation
 
-Use the appropriate application-specific context skill when one applies, then
-resolve any **Needs input** items before drafting.
+### 2A. Run Live Workfront Discovery
 
-### Application-Specific Context
+Load and run **`discover-workfront-customer-context`** with the user's goal and
+any details they shared. Inspect the live Workfront entities relevant to their
+goal (portfolios, programs, active projects, templates + their tasks, custom
+forms, request queues, teams, statuses, and field fill rates).
 
-*Extensible section: other products can add their own context skill here.*
+*(If `discover-workfront-customer-context` is unavailable or returns sparse
+results, run lightweight read-only Workfront probes directly — never block or
+fail just because full context isn't populated yet.)*
 
-- **Workfront:**
-  - Trigger automatically when the user clearly refers to Workfront or
-    Workfront workflows (e.g., projects, tasks, requests/issues, portfolios,
-    templates, approvals, or Workfront teams/resources).
-  - If it is ambiguous whether they mean Workfront, ask a quick confirmation
-    question first (e.g., *"Are you referring to Workfront for this workflow?"*).
-  - Once confirmed, load and run **`discover-workfront-customer-context`**,
-    passing the user's goal and any details they gave. Let that skill
-    dynamically discover the relevant entities, fields, forms, templates,
-    scopes, and data patterns from the use case.
+### 2B. Showcase What You Found (Template 1 — Workspace Snapshot Card)
 
-*(If no application-specific context skill applies, run lightweight read-only
-probes via available tools or `agents/explorer.md` in `discover` mode when live
-data can inform your questions.)*
+As soon as discovery finishes, read `references/a2ui-artifacts.md` and render
+**Template 1 (Workspace Snapshot Card)** via `execute_code` (`add_artifact`,
+`surface_id="skill-builder-discovery"`):
+- **Rich discovery:** Show `StatusLight` (`positive`, `"Connected to Workfront"`),
+  compact `Grid` of `MetricCard` tiles **only for categories with count > 0**,
+  `TagGroup` pills naming the real portfolios/templates/queues/teams found,
+  `LabeledValue` rows showing your **suggested defaults**, and a collapsible
+  `Disclosure` (`"See full workspace details"`) for deeper field/status notes.
+- **Sparse / partial discovery:** Show `StatusLight` (`notice`, `"Partial workspace context"`),
+  omit any zero-count `MetricCard` tiles (or omit the `Grid` entirely if no
+  counts > 0), show whatever real objects were found, and include a calm
+  `InlineAlert` (`informative`): *"I found a few starting points above — we'll
+  fill in the rest together below."*
 
-### Clarifying Loop
+### 2C. Grounded, Pre-Filled Confirmation & Clarifying Questions
 
-- Review what is **Discovered**, **Confirmed**, and **Needs input**.
-- Before asking any question, check whether a quick read-only probe can answer
-  it or supply real workspace options (for example, inspecting template tasks,
-  recent projects' portfolios/programs, active custom forms, or common
-  statuses). **Do the probe first — never ask generic questions to save a tool
-  call.**
-- Lead with a brief plain-English summary of what you observed in live data
-  (e.g., dominant templates, portfolios/programs, custom forms, and typical
-  defaults on recent records), then ask only the genuine decisions that remain.
-- **Grounding standard (strict):** Every option in `ask_user_question` must
-  name real objects, forms, templates, statuses, or patterns found in the
-  workspace (plus a free-text fallback). Propose observed defaults instead of
-  asking generic checklists:
-  - **Bad (generic textbook):** *"How do you usually create a new project?"* ->
-    `From a template` / `Blank, then add tasks myself` / `Both`
-  - **Good (context-grounded):** *"I found **AI Epic Template** (12 tasks),
-    **Epic Template (11-2026)** (8 tasks), and **Blank Template**. Which should
-    this automation use?"* -> `AI Epic Template` / `Epic Template (11-2026)` /
-    `Let me pick from these each time` / `Blank + custom tasks`
-  - **Bad (generic textbook):** *"What should be set on the project?"* ->
-    `Portfolio / Program` / `Project owner` / `Planned start date` / `Status` /
-    `A custom form`
-  - **Good (context-grounded):** *"Most recent Epics are placed in **AI
-    Platform** or **Core Delivery**, start in **Planning** status, and use the
-    **Epic Details** form. Should I default to that?"* -> `Default to AI
-    Platform + Epic Details form` / `Ask which portfolio each time, keep Epic
-    Details form` / `Different defaults (specify)`
-- **Respect question dependencies:** Do not ask a follow-up question (e.g.,
-  *"Should I add extra tasks beyond the template?"*) in the same batch as the
-  question it depends on (*"Which template?"*). If an answer selects a specific
-  template, form, or queue, do a quick read-only probe on it if needed before
-  asking the next turn.
-- Move answered items to **Confirmed**. Repeat briefly if an answer opens a new
-  area that needs live probing; otherwise proceed to Step 3.
+Immediately after rendering the Workspace Snapshot card:
+- Review **Discovered** vs. **Needs input**.
+- **If discovery + the user's prompt already gave enough to build a solid v1:**
+  - Ask **1 quick confirmation** via `ask_user_question`: *"Does this starting
+    setup look right for v1?"* with option 1 = `"Yes — build this v1 (Recommended)"`
+    and option 2 = `"Tweak a few details first"`. (Or if the user already
+    explicitly specified every detail, go straight to Step 3.)
+- **If there are genuinely open business decisions** (e.g., which of 3 real
+  templates to use, which portfolio/team to scope to, or what output format /
+  approval rule they want):
+  - Ask **only those open questions** via `ask_user_question` — framed around
+    what you just found (*"Here's what I found in your workspace — let me
+    confirm a couple of details so v1 nails it:"*).
+  - **Pre-fill recommended defaults** as the first option wherever live data
+    shows a clear pattern (e.g., `"Default to AI Platform + Epic Details form (Recommended)"`).
+  - **Ground every option in real workspace names** (plus an `"Other / specify"`
+    choice). Never ask generic textbook checklists or technical/structural
+    questions (never *"One combined skill vs. separate skills?"*).
+  - Respect question dependencies: never batch Question B with Question A if B
+    depends on A's answer. If an answer picks a specific template/form/queue
+    that needs a quick read-only probe, do that probe before asking anything
+    else.
+- Once confirmed, move straight to **Step 3** — no separate blueprint approval
+  wall required.
 
 ---
 
-## Step 3: Draft & Auto-Publish the Skill
+## Step 3: Build & Auto-Save the Working v1
 
 1. Pick a short, lowercase hyphenated `<skill-name>` (e.g.,
    `weekly-project-health`, `intake-request-triage`, `campaign-launch-plan`).
@@ -179,50 +193,89 @@ data can inform your questions.)*
      ---
      name: <skill-name>
      description: >-
-       <Plain-language description of when to use this automation and what it produces.>
+       <Plain-language description of when to use this workflow and what it produces.>
      metadata:
        visibility: "personal"
      ---
      ```
    - Clear, self-contained instructions grounded in **Confirmed** and
-     **Discovered** facts (active fields/forms/templates/statuses, never stale
-     or unverified ones).
-   - Practical execution rules: explain the evidence ("why") behind
-     recommendations or decisions, include fallbacks/proxies for sparse data,
-     keep multi-item outputs consistent, exclude test/demo/noise records, and
-     require explicit user confirmation (with a dry-run preview) before any
-     create, update, or delete action.
+     **Discovered** Workfront facts (real active fields, forms, templates,
+     statuses — never stale or guessed ones).
+   - Practical execution guardrails:
+     - Explain the evidence ("why") behind summaries, flags, or recommendations.
+     - Include graceful fallbacks when optional Workfront fields are blank.
+     - Keep multi-item outputs consistent and scannable.
+     - Exclude obvious test/demo/noise records.
+     - Require explicit user confirmation (with a clear dry-run preview) before
+       any create, update, or delete action in Workfront.
    - Strict redaction: never embed record GUIDs, named people/PII, or sensitive
-     values in the skill.
+     values in the skill file.
 3. Saving the file triggers `skill_sync` to validate and publish automatically.
    If `skill_sync` flags a lint issue, fix it silently and re-save.
 
 ---
 
-## Step 4: Try Me, Tweak & Share
+## Step 4: Present v1 → Try on Real Data → Iterate Seamlessly → Share
 
-Share a short plain-language summary of what the automation does (3 to 4
-bullets; no raw markdown dump unless asked). When `add_artifact` is available,
-render an inline A2UI action card following `references/a2ui-artifacts.md` with
-interactive buttons for **Try Me**, **Tweak something**, and **Discard** (plus
-an optional **Save preferences** button when durable user context was shared
-without an explicit memory cue, using a `sendToChat` prompt starting with
-`"Remember that..."`), and also support plain-language replies or
-`ask_user_question` as a fallback:
+### 4A. Present v1 (Template 2 — Ready to Try & Iterate Card)
 
-- **Try Me:** Run `agents/explorer.md` in `try_me` mode (or execute the same
-  read-only check directly if subagents are unavailable) against a bounded live
-  sample.
-  - Show the live sample output (dry-run preview for any write step).
-  - Auto-patch mechanical issues (broken queries, wrong field paths, timeout
-    risks, noise leaks, missing sparse-field fallbacks) directly into
-    `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` and briefly note what was
-    tightened.
-  - Surface any real business-rule edge cases found in live data so the user
-    can decide how to handle them.
-- **Tweak something:** Ask what to change, update the skill, and offer
-  **Try Me** again.
-- **Share:** Let the user know they can share the automation from
-  **Customizations -> Skills** when ready.
-- **Discard / Revert:** Remove `${AGENT_SKILLS_ROOT}/<skill-name>` (`rm -rf`)
-  and confirm cleanup.
+- Write **1 warm, crisp sentence** outside the card (e.g., *"Your v1 workflow is
+  ready! Try it on real Workfront data to see how it feels, or tell me what
+  you'd like to refine."*).
+- Read `references/a2ui-artifacts.md` and render **Template 2 (Ready to Try &
+  Iterate Card)** via `execute_code` (`add_artifact`,
+  `surface_id="skill-builder-ready"`).
+  - Keep it strictly single-column with:
+    - Title + version badge (`v1 · Ready to try`, or `v2 · Updated` after tweaks)
+    - Plain-language 1-line summary
+    - `What it does` and `Using from your workspace` (`LabeledValue`)
+    - Safety `StatusLight` (e.g., `positive` = `Read-only — won't modify Workfront`, or `notice` = `Previews changes before updating Workfront`)
+    - Single `InlineAlert` teaching `/<skill-name>` in one friendly line
+    - Verified working action buttons:
+      - **Try it on real data** (`accent` `Button`, `sendToChat`)
+      - **Improve or tweak** (`secondary` `outline` `Button`, `sendToChat`)
+      - **Open in Skills** (`secondary` `outline` `LinkButton`, `href="/customizations?tab=skills&skill=<skill-name>"`)
+      - **Discard** (`negative` `outline` `Button`, `sendToChat`)
+  - Always include a clean `text_fallback` and support plain-language replies.
+
+### 4B. Try It on Real Data (Live Sample Run)
+
+When the user clicks **Try it on real data** (or asks to test/try it):
+1. Run `agents/explorer.md` in `try_me` mode (or execute the same bounded
+   read-only Workfront check directly if subagents are unavailable).
+2. Present the live result clearly (use A2UI / `visual-artifacts` for clean
+   tables or multi-item previews; show an explicit dry-run preview for any
+   write step).
+3. Silently auto-patch mechanical issues (broken queries, wrong field paths,
+   timeout risks, noise leaks, missing blank-field fallbacks) directly into
+   `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md`, and note what you tightened in
+   1–2 plain-language words if relevant.
+4. If the live run exposes a real business-rule edge case, mention it briefly so
+   the user can decide whether to adjust it.
+5. Immediately render **Template 3 (Post-Try-Me Iterate & Share Card)** via
+   `execute_code` (`add_artifact`, `surface_id="skill-builder-try-me-followup"`)
+   with 1 warm line (*"That's your v1 in action — want to tweak anything to make
+   it even better, or keep it as-is?"*):
+   - **Looks great — keep it** (`accent` `Button`, `sendToChat`)
+   - **Refine or add more** (`secondary` `outline` `Button`, `sendToChat`)
+   - **Try on different data** (`secondary` `outline` `Button`, `sendToChat`)
+   - **Open & share in Skills** (`secondary` `outline` `LinkButton`, `href="/customizations?tab=skills&skill=<skill-name>"`)
+
+### 4C. Seamless Iteration & Sharing
+
+- **Improve / Refine / Tweak:**
+  - If the user already said what to change, update
+    `${AGENT_SKILLS_ROOT}/<skill-name>/SKILL.md` immediately.
+  - If they clicked **Improve or tweak** without specifying what yet, ask 1
+    brief, friendly question (*"What would you like to adjust? For example:
+    change the output format, filter to a specific portfolio/team, add another
+    step, or adjust the tone."*).
+  - After updating, summarize what changed in 1–2 plain lines and re-render
+    **Template 2** (with updated version badge e.g. `v2 · Updated`) or re-run
+    **Try it on real data** directly if they asked to see it right away.
+- **Looks great — keep it:**
+  - Confirm in 1–2 warm lines that `/<skill-name>` is saved and ready anytime,
+    and let them know they can use the **Share with team** button below (or
+    **Open in Skills**) to share it with teammates or Workfront teams/groups.
+- **Discard:**
+  - Remove `${AGENT_SKILLS_ROOT}/<skill-name>` (`rm -rf`) and confirm cleanup.
