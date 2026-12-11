@@ -101,9 +101,11 @@ Speak like a helpful teammate, never a developer:
 Page: `/user/context/workfront-context.md` (user-level, shared by every skill).
 Use normal read/write tools.
 
-**Read first.** Before Step 1, read the page. Reuse it and probe live data only
-for gaps. If it or `/user/context/` does not exist, continue; the write below
-creates both.
+**Read first.** Before Step 1, read the page. Reuse its baseline conventions
+(status codes, known hygiene traps, working rules), and **always** probe live
+Workfront data for the entities, teams, portfolios, projects, templates, queues,
+fields, and actual value distributions relevant to the user's current goal. If
+it or `/user/context/` does not exist, continue; the write below creates both.
 
 **Save is a required step.** Run **Step 3b: Save context** after the skill file
 is written and before the Workflow Ready card. Do not render the card until
@@ -192,11 +194,14 @@ skill file.
 ### 2A. Run Live Workfront Discovery
 
 Load and run **`discover-workfront-customer-context`** with the user's goal,
-any details they shared, and any baseline facts already loaded from Business
-Context (so discovery skips re-probing what is already verified). Inspect the
-live Workfront entities relevant to their goal (portfolios, programs, active
-projects, templates + their tasks, custom forms, request queues, teams,
-statuses, and **actual field fill rates and values**).
+any details they shared, and any baseline conventions already loaded from
+Business Context. **Never skip live discovery just because `workfront-context.md`
+exists** — always inspect the live Workfront entities relevant to the current
+goal: portfolios, programs, active projects, templates + their tasks, custom
+forms, request queues, teams/groups, statuses, **actual field fill rates, and
+real value distributions** (e.g., who has the highest workload/allocation,
+which portfolios/teams have active work, which statuses/priorities actually
+appear).
 
 - **Research every candidate measurement/filter field BEFORE asking the user:**
   Whenever the user's goal involves measuring, filtering, or scoring something
@@ -206,6 +211,12 @@ statuses, and **actual field fill rates and values**).
   counts vs. custom fields) and record their actual fill rates, value ranges,
   and hygiene traps (such as all-zero hours, test/demo records, or far-future
   placeholder dates).
+- **Gather enough live candidates for rich, data-driven choices:** Pull the
+  actual lists and counts (e.g., active teams/portfolios/templates/queues with
+  item counts, populated metric signals with fill rates, real threshold ranges
+  observed in the data) so any clarifying question in Step 2C can present 2–4
+  concrete, workspace-grounded options rather than collapsing to 1 option or a
+  generic freeform prompt.
 - **Capture exact verified query contracts during discovery:** Keep internal
   notes of the exact verified entity names, resolved Insights field paths,
   working filter syntax (e.g., how unassigned items or active statuses filter
@@ -219,16 +230,24 @@ fail just because full context isn't populated yet. Run all discovery queries,
 reference file reads, and card rendering silently in back-to-back tool calls —
 emit no commentary between tool calls.)*
 
-### 2B. Showcase What You Found (Template 1 — Workspace Snapshot Card)
+### 2B. Showcase What You Found (Template 1 — Workspace Snapshot Card + Visuals)
 
 As soon as discovery finishes, read `references/a2ui-artifacts.md` and render
 **Template 1 (Workspace Snapshot Card)** via `execute_code` (`add_artifact`,
 `surface_id="skill-builder-discovery"`):
 - **Rich discovery:** Show `StatusLight` (`positive`, `"Connected to Workfront"`),
   compact `Grid` of `MetricCard` tiles **only for categories with count > 0**,
+  a colorful `Row` of semantic `Badge` pills (`positive`, `informative`,
+  `notice`, `negative`, `accent`) highlighting key workspace signals found
+  (e.g., populated fields, risk/overload highlights, hygiene notes),
   `TagGroup` pills naming the real portfolios/templates/queues/teams found, and
   a collapsible `Disclosure` (`"See full workspace details"`) for deeper
   field/status notes.
+- **Use graphs/charts for quantitative findings:** Whenever discovery surfaces
+  a meaningful numeric breakdown (e.g., allocation/hours by person or team,
+  active items by status or portfolio, field fill rates), **also load
+  `visual-artifacts` and render a compact chart/graph** (such as a bar chart)
+  so the user immediately sees the live workspace data visually.
 - **Sparse / partial discovery:** Show `StatusLight` (`notice`, `"Partial workspace context"`),
   omit any zero-count `MetricCard` tiles (or omit the `Grid` entirely if no
   counts > 0), show whatever real objects were found, and include a calm
@@ -247,11 +266,24 @@ Immediately after rendering the Workspace Snapshot card:
     straight to **Step 3** and build the workflow right away.
 - **If there are genuinely open business decisions** (e.g., which of 3 real
   templates to use, which portfolio/team to scope to, or what thresholds /
-  output format they want):
+  actions they want):
   - Ask **only the 1–3 essential questions** needed via `ask_user_question` —
     with a brief 1-sentence lead-in (*"A couple of quick questions based on your
     workspace so I build this right:"*). Do **not** describe the workflow first
     and then ask questions.
+  - **Every question MUST offer 2–4 concrete, data-grounded options — NEVER 1
+    option or bare freeform:**
+    - Never emit a question with only 1 choice (plus "Other") or an ungrounded
+      freeform prompt when live Workfront data can supply concrete alternatives.
+    - Build every option from observed workspace facts — real team/portfolio/
+      template/queue names with active counts, real populated signals/metrics
+      with fill rates, or real threshold bands derived from the live numbers
+      (e.g., `"AI Dev US — 6 people, 1 over 100% (Recommended)"`,
+      `"All Product Engineering teams — 24 people"`, `"Specific project(s)"`).
+    - If live discovery only yields **one** viable value or signal (for example,
+      only one populated metric or only one matching team), **do not turn it
+      into a 1-option question** — adopt it directly, state it in the Workspace
+      Snapshot, and save `ask_user_question` for genuine multi-option choices.
   - **Deliberately hold back secondary / edge-case / polish questions** (e.g.,
     stale-item cutoffs, secondary scopes, rebalancing preferences, team/role
     membership nuances, follow-up actions, output format polish) so we get to a
@@ -261,14 +293,12 @@ Immediately after rendering the Workspace Snapshot card:
     If discovery shows a candidate field is empty or all-zero (e.g., Planned
     Hours = `0.00` on active tasks), do **not** offer it as a blind option or
     ask the user whether to use it. Instead, lead with what live data actually
-    has populated (e.g., *"Active tasks here don't have planned hours filled
-    in, so I can measure workload by active task count and upcoming due dates
-    — does that work?"*), pre-select the strongest populated signal as
-    `(Recommended)`, and if only one viable signal is populated, adopt it
-    directly rather than asking an unnecessary question.
+    has populated, pre-select the strongest populated signal as `(Recommended)`,
+    and if only one viable signal is populated, adopt it directly rather than
+    asking an unnecessary question.
   - **Pre-fill recommended defaults** as the first option wherever live data
     shows a clear pattern (e.g., `"AI Platform + Epic Details form (Recommended)"`).
-  - **Ground every option in real workspace names** (plus an `"Other / specify"`
+  - **Ground every option in real workspace names** (plus the built-in `"Other"`
     choice). Never ask generic textbook checklists or technical/structural
     questions (never *"One combined skill vs. separate skills?"*).
   - Respect question dependencies: never batch Question B with Question A if B
@@ -308,6 +338,24 @@ Immediately after rendering the Workspace Snapshot card:
      `SKILL.md`. Explicitly instruct the workflow to **run those verified
      queries/field paths directly at runtime without re-running doc or schema
      discovery**, falling back to schema lookup only if a query fails.
+   - **Visual Output — Always Render Rich Visual Artifacts (mandatory):**
+     Because the generated workflow will run in fresh chats where
+     `skill-builder` is **not** loaded, every generated `SKILL.md` MUST include
+     a dedicated **`## Visual Output`** section instructing the workflow to:
+     - **Always load the `visual-artifacts` skill** before presenting results
+       and render inline visual artifacts (`add_artifact`) — never return a
+       plain-text-only wall of numbers or markdown tables when visuals apply.
+     - **Use graphs & charts wherever possible:** bar/column charts for
+       comparisons across people, teams, projects, queues, or statuses (e.g.,
+       % allocation vs. capacity by person, hours by project, overdue items by
+       owner), line/area charts for trends over time, KPI summary tiles for
+       headline totals, and color-coded status/risk indicators (`positive`
+       green, `notice` amber, `negative` red, `informative` blue).
+     - **Pair charts with a structured visual table** for item-level details
+       and render any proposed create/update/move/rebalance **dry-run preview**
+       as a clean visual table before asking for confirmation.
+     - Keep surrounding chat prose to **1–3 crisp sentences** highlighting the
+       key takeaway — let the visuals carry the data.
    - Practical execution guardrails:
      - Explain the evidence ("why") behind summaries, flags, or recommendations.
      - Include graceful fallbacks when optional Workfront fields are blank.
@@ -386,9 +434,11 @@ Do **not** render the Workflow Ready card until this step has run:
 When the user clicks **Try in chat** (or asks to test/try it):
 1. Run `agents/explorer.md` in `try_me` mode (or execute the same bounded
    read-only Workfront check directly if subagents are unavailable).
-2. Present the live result clearly (use A2UI / `visual-artifacts` for clean
-   tables or multi-item previews; show an explicit dry-run preview for any
-   write step).
+2. Present the live result using **rich visual artifacts** — load
+   `visual-artifacts` and render charts/graphs wherever possible (e.g., bar
+   charts comparing people/teams/projects/statuses), KPI tiles, color-coded
+   status indicators, structured visual tables, and a clean visual dry-run
+   preview table for any write step (never plain text alone).
    - If the sample is a list longer than 10 rows, show only the first 10
      with "Showing 10 of N", plus one line that the workflow will offer to
      save the full list as a Workfront dashboard when it runs (see

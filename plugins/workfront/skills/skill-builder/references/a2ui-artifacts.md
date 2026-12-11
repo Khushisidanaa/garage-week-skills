@@ -67,9 +67,16 @@ Only use these verified actions (never use unregistered custom action names):
 Adapts gracefully whether Workfront discovery returned rich data or only
 partial/sparse context:
 - Drops any `MetricCard` with `value == 0` (and omits the `Grid` if none are > 0).
+- Includes a colorful `Row` of semantic `Badge` pills (`positive`, `informative`,
+  `notice`, `negative`, `accent`) highlighting key data signals found (e.g.,
+  populated vs. blank fields, overload/risk highlights, active scopes).
 - Omits `TagGroup` if no named workspace entities were found.
 - Switches the header `StatusLight` and adds a calm `InlineAlert` when context
   is partial (`is_sparse = True`).
+- Whenever discovery surfaces quantitative breakdowns (e.g., workload/allocation
+  by person or team, active items by status/portfolio, field fill rates), **also
+  load `visual-artifacts` and render a companion chart/graph** alongside this
+  card so the user sees the discovered data visually.
 
 ```python
 import json, os
@@ -85,6 +92,14 @@ try:
         ("Custom forms", 0),
     ]
     kpis = [(label, count) for label, count in raw_kpis if isinstance(count, (int, float)) and count > 0][:3]
+
+    # Populate with 2-4 colorful semantic signal badges from live data:
+    # variants: "positive" (green), "informative" (blue), "notice" (amber), "negative" (red), "accent" (purple/blue)
+    signals = [
+        # ("Planned Hours populated (84%)", "positive"),
+        # ("1 person over 100% capacity", "negative"),
+        # ("3 active portfolios", "informative"),
+    ]
 
     # Populate with 2-6 real Workfront names found (portfolios, templates, queues, teams)
     entities = [
@@ -146,6 +161,28 @@ try:
             "children": kpi_ids,
         })
         root_children.append("kpi_grid")
+
+    if signals:
+        sig_ids = []
+        for idx, (label, variant) in enumerate(signals[:4], start=1):
+            sid = f"sig{idx}"
+            payload["discovery"][f"{sid}Label"] = label
+            sig_ids.append(sid)
+            components.append({
+                "id": sid,
+                "component": "Badge",
+                "label": {"path": f"/discovery/{sid}Label"},
+                "variant": variant,
+                "fillStyle": "subtle",
+            })
+        components.append({
+            "id": "signal_row",
+            "component": "Row",
+            "gap": 8,
+            "wrap": "wrap",
+            "children": sig_ids,
+        })
+        root_children.append("signal_row")
 
     if entities:
         components.append({
