@@ -433,5 +433,5 @@ Render right after showing the live sample output by calling the
    (with `SKILL.md` + `references/`), point `skills.sources` in your local manifest
    to it, and test in local Coworker chat. Revert local manifest edits before committing.
 2. **Publish plugin updates:** Bump the version in both
-   `.claude-plugin/marketplace.json` and `plugins/workfront/.claude-plugin/plugin.json`
+   `.claude-plugin/marketplace.json` and `plugins/skill-builder/.claude-plugin/plugin.json`
    so Coworker clients pick up the updated skill.

@@ -9,7 +9,7 @@ Discovery.
 .claude-plugin/
   marketplace.json
 plugins/
-  workfront/
+  skill-builder/
     .claude-plugin/
       plugin.json
     skills/
